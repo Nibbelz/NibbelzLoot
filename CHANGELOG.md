@@ -1,5 +1,10 @@
 # Nibbelz Loot
 
+## 1.6.5 (minor)
+
+- Loot Rolls window: once a roll is done, the second line of an item shows your own pick and roll ("Your roll: Greed 54", "You passed") instead of the winner a second time; it stays empty when you won. While rolling it still shows who is choosing.
+- Loot Rolls window: a long item name ends with "..." before the winner and his roll instead of running into them.
+
 ## 1.6.4 (minor)
 
 - New: **Gold per hour** (`/goldhour` or `/gph`, Shift + right-click on the minimap button, Options > Menus).

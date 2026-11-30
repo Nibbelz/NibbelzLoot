@@ -136,7 +136,6 @@ local function NewCard()
 
     c.name = St.Text(c, 12)
     c.name:SetPoint("TOPLEFT", c.icon, "TOPRIGHT", 8, -1)
-    c.name:SetPoint("RIGHT", c, "RIGHT", -96, 0)
 
     c.status = St.Text(c, 10)
     c.status:SetPoint("TOPLEFT", c.name, "BOTTOMLEFT", 0, -4)
@@ -154,6 +153,8 @@ local function NewCard()
     c.rightIcon = c:CreateTexture(nil, "OVERLAY")
     c.rightIcon:SetSize(14, 14)
     c.rightIcon:SetPoint("RIGHT", c.right, "LEFT", -3, 0)
+    -- A long item name ends ("...") before the winner and his roll, it never runs into them.
+    c.name:SetPoint("RIGHT", c.rightIcon, "LEFT", -6, 0)
 
     c.timerBg = St.Fill(c, { 1, 1, 1, 0.06 }, "ARTWORK")
     c.timerBg:SetPoint("TOPLEFT", 6, -CARD_H)
@@ -179,6 +180,20 @@ local function NewCard()
     return c
 end
 
+-- The card's second line. While rolling: who is still choosing (ns.Status). Done:
+-- your own pick and roll (the winner already stands top right), empty when you won.
+local function OwnLine(rec)
+    if not rec.done then return ns.Status(rec) end
+    if rec.mw then return "" end
+    if rec.my and rec.my ~= S.NONE then
+        if rec.my == S.PASS then return "|cff9a9a9a" .. L["You passed"] .. "|r" end
+        return L["Your roll:"] .. " " .. St.StateMarkup(rec.my, 11) .. " " .. ns.StateInfo(rec.my).label
+            .. (rec.mr and (" " .. rec.mr) or "")
+    end
+    if rec.ap then return "|cff9a9a9a" .. L["Everyone passed"] .. "|r" end
+    return ""
+end
+
 local function FillCard(c, e)
     local rec = e.rec
     -- A finished roll that hasn't changed since the last draw: keep the card as it is.
@@ -191,7 +206,7 @@ local function FillCard(c, e)
     c.icon:SetItem(rec.icon, rec.q)
     c.name:SetText(rec.n or "?")
     c.name:SetTextColor(ns.QualityColor(rec.q))
-    c.status:SetText(ns.Status(rec))
+    c.status:SetText(OwnLine(rec))
 
     local rolls = rec.rolls or {}
     if rec.win then

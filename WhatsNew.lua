@@ -14,6 +14,9 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.5",
+        en = { "Loot Rolls window: the second line shows your own roll (empty when you won), long item names no longer run into the winner." },
+        de = { "Loot-Rolls-Fenster: Die zweite Zeile zeigt deinen eigenen Wurf (leer, wenn du gewonnen hast), lange Item-Namen laufen nicht mehr in den Gewinner." } },
     { "1.6.4",
         en = {
             "New: gold per hour (/goldhour or Shift + right-click on the minimap button). Start a session; it counts your loot and coins and shows vendor, AH and disenchant value, the most valuable item and a history of past sessions.",
