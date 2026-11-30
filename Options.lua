@@ -40,6 +40,12 @@ local function Apply()
     controls.realIcon:SetChecked(o.realIcon ~= false)
     controls.realIconScale:SetValue(math.floor((o.realIconScale or 1) * 100 + 0.5))
     controls.realIconTime:SetValue(o.realIconTime or 61)
+    -- Simple on / off switches (on unless switched off): minimap tooltip, gold per hour.
+    for _, f in ipairs(controls.flags or {}) do f.box:SetChecked(o[f.key] ~= false) end
+    if controls.farmAuto then controls.farmAuto:SetChecked(o.farmAutoStart == true) end
+    if controls.farmValue then controls.farmValue:Update() end
+    if controls.conflicts and ns.Conflicts then controls.conflicts:SetText(ns.Conflicts:Text()) end
+    if controls.titleSurname then controls.titleSurname:SetChecked(o.titleSurname == true) end
 end
 
 local function Build()
@@ -235,6 +241,27 @@ local function Build()
     -- AH prices on their own row, with their note right below.
     Row({ controls.ahSource }, 2)
     Note(L["AH prices are taken when an item drops. Older items without a price look it up once."], 34)
+    -- Window titles: the character's first name, or with the surname.
+    controls.titleSurname = St.Checkbox(body, L["Show the surname in window titles"], function(on)
+        ns.db.opts.titleSurname = on or nil
+        St.RefreshTitles()
+    end)
+    Full(controls.titleSurname, 26)
+    -- What the minimap button's tooltip shows: two columns, three switches each.
+    local tipHead = St.Text(body, 11)
+    tipHead:SetPoint("TOPLEFT", PAD, -(y + 4))
+    tipHead:SetText(L["Minimap tooltip"])
+    tipHead:SetTextColor(1, 1, 1, 0.9)
+    y = y + 22
+    controls.flags = controls.flags or {}
+    local function FlagBox(label, key)
+        local cb = St.Checkbox(body, label, function(on) ns.db.opts[key] = on end)
+        controls.flags[#controls.flags + 1] = { box = cb, key = key }
+        return cb
+    end
+    Row({ FlagBox(L["This run"], "tipRun"), FlagBox(L["Gold per hour"], "tipFarm") })
+    Row({ FlagBox(L["Gold won (today)"], "tipToday"), FlagBox(L["Undermine Reals today"], "tipReals") })
+    Row({ FlagBox(L["Gold won (total)"], "tipTotal"), FlagBox(L["Mouse shortcuts"], "tipKeys") })
     EndSection()
 
     -- Loot roll window
@@ -249,6 +276,7 @@ local function Build()
             ns.Battle:ApplyScale()
             ns.Share:ApplyScale()
             ns.Reals:ApplyScale()
+            ns.Farm:ApplyScale()
             ns.BattleHistory:ApplyScale()
         end)
     Full(controls.scale, 44)
@@ -278,11 +306,64 @@ local function Build()
     -- (The roll history's demo / delete buttons are in its own title bar now.)
 
     -- The other windows, one click away (a block of four).
-    Section("windows", L["WINDOWS"])
+    Section("windows", L["MENUS"])
     Row({ Btn(L["Roll history"], function() ns.History:Toggle() end),
         Btn(L["Fair share"], function() ns.Share:Toggle() end) })
-    Row({ Btn(L["Group stats"], function() ns.GroupStats:Toggle() end),
+    Row({ Btn(L["Player stats"], function() ns.GroupStats:Toggle() end),
         Btn(L["Undermine Reals"], function() ns.Reals:Toggle() end) })
+    Row({ Btn(L["Gold per hour"], function() ns.Farm:Toggle() end) }, 2)
+    EndSection()
+
+    -- On / off switches stored as opts[key] (on unless false), refreshed in Apply().
+    controls.flags = controls.flags or {}
+    local function Flag(label, key, onChange)
+        local cb = St.Checkbox(body, label, function(on)
+            ns.db.opts[key] = on
+            if onChange then onChange(on) end
+        end)
+        Full(cb, 26)
+        controls.flags[#controls.flags + 1] = { box = cb, key = key }
+        return cb
+    end
+    local function RefreshFarm() if ns.Farm then ns.Farm:Refresh(true) end end
+
+    -- Gold per hour: what the window shows, what "per hour" counts, auto start.
+    Section("farm", L["GOLD PER HOUR"])
+    local BASIS = { { "best", "Best value" }, { "vendor", "Vendor value" }, { "ah", "AH value" }, { "de", "Disenchant value" } }
+    controls.farmValue = St.Dropdown(body, COL_W * 2 + 8, 22, function()
+        local cur = ns.db.opts.farmValue or "best"
+        for _, b in ipairs(BASIS) do if b[1] == cur then return L["Per hour counts: "] .. L[b[2]] end end
+        return L["Per hour counts: "] .. L["Best value"]
+    end, function()
+        local items = {}
+        for _, b in ipairs(BASIS) do
+            local key = b[1]
+            items[#items + 1] = { L[b[2]], function()
+                ns.db.opts.farmValue = key
+                controls.farmValue:Update()
+                RefreshFarm()
+            end, nil, (ns.db.opts.farmValue or "best") == key }
+        end
+        return items
+    end)
+    Full(controls.farmValue, 28)
+    Note(L["Coins always count. \"Best value\" takes the highest of vendor, AH and disenchant value for each item."], 34)
+    Flag(L["Show money looted"], "farmShowMoney", RefreshFarm)
+    Flag(L["Show vendor value"], "farmShowVendor", RefreshFarm)
+    Flag(L["Show AH value"], "farmShowAH", RefreshFarm)
+    Flag(L["Show disenchant value"], "farmShowDE", RefreshFarm)
+    Flag(L["Show the most valuable item"], "farmShowBest", RefreshFarm)
+    Flag(L["Show the number of items looted"], "farmShowCount", RefreshFarm)
+    controls.farmAuto = St.Checkbox(body, L["Start a session by itself when you loot"], function(on)
+        ns.db.opts.farmAutoStart = on
+    end)
+    Full(controls.farmAuto, 26)
+    local clearFarm = Btn(L["Delete farm history"], function()
+        St.Confirm(L["Delete all farm sessions? This cannot be undone."], function() ns.Farm:ClearHistory() end)
+    end)
+    clearFarm.danger = true
+    if clearFarm.Paint then clearFarm:Paint() end
+    Row({ Btn(L["Gold per hour"], function() ns.Farm:Toggle() end), clearFarm })
     EndSection()
 
     -- Loot icons: quest items to loot (tooltip line, icon after the kill) and the
@@ -295,6 +376,33 @@ local function Build()
         y = y + 20
     end
     Section("lootIcons", L["LOOT ICONS"])
+    -- The two icons, each switched on its own: quest item after a kill, Undermine Real.
+    controls.questIcon = St.Checkbox(body, L["Quest item icon"], function(on)
+        ns.db.opts.questIcon = on
+        if not on and ns.QuestMobs:IsMoving() then
+            ns.QuestMobs:SetMoving(false)
+            controls.questIconMove.text:SetText(L["Move icon"])
+        end
+    end)
+    controls.realIcon = St.Checkbox(body, L["Undermine Real icon"], function(on)
+        ns.db.opts.realIcon = on
+        if not on and ns.Reals:IsReminderMoving() then
+            ns.Reals:SetReminderMoving(false)
+            controls.realIconMove.text:SetText(L["Move icon"])
+        end
+        if not on then ns.Reals:HideReminder() end
+        if ns.Conflicts then controls.conflicts:SetText(ns.Conflicts:Text()) end
+    end)
+    Row({ controls.questIcon, controls.realIcon })
+    -- Another addon that does the same (NaowhForever's Real reminder, Questie's tooltips).
+    controls.conflicts = St.Text(body, 10)
+    controls.conflicts:SetPoint("TOPLEFT", PAD, -y)
+    controls.conflicts:SetPoint("RIGHT", body, "RIGHT", -PAD, 0)
+    controls.conflicts:SetWordWrap(true)
+    controls.conflicts:SetJustifyV("TOP")
+    controls.conflicts:SetHeight(40)
+    controls.conflicts:SetTextColor(1, 0.6, 0.3, 1)
+    y = y + 44
     SubTitle(L["Quest loot"])
     controls.questDungeon = St.Checkbox(body, L["Mark enemies to loot for a quest in dungeons"], function(on)
         ns.db.opts.questLootDungeon = on
@@ -306,14 +414,6 @@ local function Build()
     Full(controls.questWorld, 26)
     Note(L["A line in the tooltip shows enemies that drop an item your quest still needs."], 34)
     -- After killing one: the quest item's icon pops up on screen.
-    controls.questIcon = St.Checkbox(body, L["Show the quest item's icon after a kill"], function(on)
-        ns.db.opts.questIcon = on
-        if not on and ns.QuestMobs:IsMoving() then
-            ns.QuestMobs:SetMoving(false)
-            controls.questIconMove.text:SetText(L["Move icon"])
-        end
-    end)
-    Full(controls.questIcon, 26)
     controls.questIconScale = St.Slider(body, L["Icon size"], 50, 250, 10,
         function(v) return v .. "%" end,
         function(v)
@@ -343,15 +443,6 @@ local function Build()
 
     -- Undermine Reals: blink a Real after a boss that drops one, until you loot it.
     SubTitle(L["Undermine Reals"])
-    controls.realIcon = St.Checkbox(body, L["Remind me to loot the Real after a boss kill"], function(on)
-        ns.db.opts.realIcon = on
-        if not on and ns.Reals:IsReminderMoving() then
-            ns.Reals:SetReminderMoving(false)
-            controls.realIconMove.text:SetText(L["Move icon"])
-        end
-        if not on then ns.Reals:HideReminder() end
-    end)
-    Full(controls.realIcon, 26)
     controls.realIconScale = St.Slider(body, L["Icon size"], 50, 250, 10,
         function(v) return v .. "%" end,
         function(v)

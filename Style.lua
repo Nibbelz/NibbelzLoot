@@ -169,6 +169,27 @@ end
 
 local BLIZZ_EDGE = 9   -- how far the Classic style's dialog edge reaches outside a window
 
+-- Window titles: "<character>  <window>". First name only, or with the surname
+-- when opts.titleSurname is on (Options > General).
+St.windows = {}
+function St.TitleText(title)
+    local who = UnitName("player") or ""
+    if ns.db and ns.db.opts.titleSurname then who = (ns.MyName and ns.MyName()) or who end
+    if theme.titleBar then return who .. "  " .. St.AccentHex() .. title .. "|r" end
+    if who ~= "" then return who .. "  |cffffffff" .. title .. "|r" end
+    return title
+end
+
+-- After switching the option: new titles for every window that still shows its own.
+function St.RefreshTitles()
+    for _, f in ipairs(St.windows) do
+        if f.title and f.title:GetText() == f.genTitle then
+            f.genTitle = St.TitleText(f.baseTitle)
+            f.title:SetText(f.genTitle)
+        end
+    end
+end
+
 -- A movable top-level window with title bar and close button.
 function St.Window(name, w, h, title, posKey)
     local blizz = theme.frame == "blizzard"
@@ -245,11 +266,13 @@ function St.Window(name, w, h, title, posKey)
 
     f.title = St.Text(bar, theme.titleBar and 14 or 13)
     f.title:SetPoint("LEFT", 10, 0)
-    if theme.titleBar then
-        f.title:SetText("NIBBELZ " .. St.AccentHex() .. title .. "|r")
-    else
-        f.title:SetText(title)
-    end
+    -- The window title carries the current character's name ("Nibbelz  Loot Rolls";
+    -- with opts.titleSurname "Nibbelz Starcaller  Loot Rolls"); the addon's name
+    -- stays on the options, the minimap button and so on.
+    f.baseTitle = title
+    f.genTitle = St.TitleText(title)
+    f.title:SetText(f.genTitle)
+    St.windows[#St.windows + 1] = f
     if theme.title then f.title:SetTextColor(theme.title[1], theme.title[2], theme.title[3]) end
 
     if blizz and UIPanelCloseButton then

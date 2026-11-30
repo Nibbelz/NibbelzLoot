@@ -14,6 +14,17 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.4",
+        en = {
+            "New: gold per hour (/goldhour or Shift + right-click on the minimap button). Start a session; it counts your loot and coins and shows vendor, AH and disenchant value, the most valuable item and a history of past sessions.",
+            "Windows now show your character's first name in the title (surname: Options > General). Group stats is now called Player stats.",
+            "Minimap tooltip: shortcuts in two columns; choose what it shows in Options > General.",
+        },
+        de = {
+            "Neu: Gold pro Stunde (/goldhour oder Shift + Rechtsklick auf den Minimap-Button). Session starten: zählt Loot und Münzen, zeigt Händler-, AH- und Entzauberungswert, das wertvollste Item und einen Verlauf.",
+            "Fenster zeigen jetzt den Vornamen deines Charakters im Titel (Nachname: Optionen > Allgemein). Group Stats heißt jetzt Player Stats.",
+            "Minimap-Tooltip: Kürzel in zwei Spalten; was er zeigt, unter Optionen > Allgemein.",
+        } },
     { "1.6.2",
         en = { "Options > General: Gold per dungeon sits next to the style, AH prices have their own row." },
         de = { "Optionen > Allgemein: Gold pro Dungeon steht neben dem Stil, AH-Preise haben eine eigene Zeile." } },

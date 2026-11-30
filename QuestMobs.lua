@@ -360,6 +360,7 @@ end
 --  and show their items when one of them dies.
 -------------------------------------------------------------------------------
 local watched = {}   -- guid -> { items, seen = time }
+local plateQueue, queueFrame   -- new nameplates checked a few per frame (see below)
 local shown = {}     -- guid -> true (only once per enemy)
 local checked = {}   -- guid -> true: looked at, nothing to loot (until the quest log changes)
 local deathEvents    -- frame for the death checks, listening only while something is watched
@@ -408,7 +409,10 @@ local function CheckDead(unit)
     for _, name in ipairs(w.items) do
         if own[name] then items[#items + 1] = name end
     end
-    if #items > 0 and Opts().questIcon ~= false and not moving and Enabled() then QM:ShowIcons(items) end
+    -- opts.questIcon: the quest item icon switch (Options > Loot icons).
+    if #items > 0 and Opts().questIcon ~= false and not moving and Enabled() then
+        QM:ShowIcons(items)
+    end
 end
 
 -- Forget enemies seen long ago (and the "nothing to loot" notes, so they stay small).
@@ -429,6 +433,23 @@ deathEvents:SetScript("OnEvent", function(_, _, unit)
     end
 end)
 
+-- New nameplates waiting to be looked at: at most PER_FRAME per frame, so a pull of
+-- twenty enemies does not read twenty tooltips in one frame.
+local PER_FRAME = 2
+plateQueue = {}
+queueFrame = CreateFrame("Frame")
+queueFrame:Hide()
+queueFrame:SetScript("OnUpdate", function(self)
+    for _ = 1, PER_FRAME do
+        local unit = table.remove(plateQueue, 1)
+        if not unit then
+            self:Hide()
+            return
+        end
+        if UnitExists(unit) then Remember(unit) end
+    end
+end)
+
 local events = CreateFrame("Frame")
 for _, ev in ipairs({ "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_UNIT_ADDED",
     "QUEST_LOG_UPDATE", "PLAYER_ENTERING_WORLD" }) do
@@ -441,7 +462,11 @@ events:SetScript("OnEvent", function(_, event, unit)
     elseif event == "UPDATE_MOUSEOVER_UNIT" then
         Remember("mouseover")
     elseif event == "NAME_PLATE_UNIT_ADDED" then
-        Remember(unit)
+        -- A big pull brings many plates at once: check them a few per frame.
+        if Enabled() and type(unit) == "string" then
+            plateQueue[#plateQueue + 1] = unit
+            queueFrame:Show()
+        end
     elseif event == "QUEST_LOG_UPDATE" then
         -- Quests changed: enemies checked before may count now (or no longer).
         wipe(checked)
@@ -452,6 +477,7 @@ events:SetScript("OnEvent", function(_, event, unit)
         wipe(watched)
         wipe(shown)
         wipe(checked)
+        wipe(plateQueue)
         Listen(false)
         -- The starting point: nothing is announced for what is already done.
         if not progress then C_Timer.After(2, function() QM:ScanProgress(false) end) end

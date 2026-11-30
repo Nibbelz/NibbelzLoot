@@ -218,6 +218,17 @@ function R:Looted(boss)
     return Store().bosses[boss.key]
 end
 
+-- For the minimap tooltip: Reals got today and from how many bosses.
+function R:TodaySummary()
+    if not ns.db then return 0, 0 end
+    local got, bosses = 0, 0
+    for _, e in pairs(Store().bosses) do
+        got = got + (e.n or 0)
+        bosses = bosses + 1
+    end
+    return got, bosses
+end
+
 local lastCommit = 0
 local function Commit(boss, count, source)
     local c = Store()

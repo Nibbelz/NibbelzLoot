@@ -159,8 +159,24 @@ end
 local WEEKDAYS_DE = { "So", "Mo", "Di", "Mi", "Do", "Fr", "Sa" }
 local WEEKDAYS_EN = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
 
+-- "2026-11-30" for a time. Remembered per time stamp: the history asks for the same
+-- visit times over and over, and date() is not cheap.
+local dayKeys, dayKeyCount = {}, 0
 function ns.DayKey(t)
-    return date("%Y-%m-%d", t)
+    t = t or time()
+    local k = dayKeys[t]
+    if k then return k end
+    if dayKeyCount > 4000 then wipe(dayKeys); dayKeyCount = 0 end
+    k = date("%Y-%m-%d", t)
+    dayKeys[t] = k
+    dayKeyCount = dayKeyCount + 1
+    return k
+end
+
+-- The time today started (midnight, local time).
+function ns.TodayStart()
+    local d = date("*t")
+    return time({ year = d.year, month = d.month, day = d.day, hour = 0, min = 0, sec = 0 })
 end
 
 function ns.DayLabel(t)
@@ -202,7 +218,9 @@ function ns.Debounce(key, delay, fn)
 end
 
 local notifyQueued = false
+ns.dataVersion = 0   -- goes up on every change: sums can be kept until it moves
 function ns.Notify()
+    ns.dataVersion = ns.dataVersion + 1
     if notifyQueued then return end
     notifyQueued = true
     C_Timer.After(0, function()
@@ -428,6 +446,7 @@ local function ParseCoins(msg)
     end
     return found and total or nil
 end
+ns.ParseCoins = ParseCoins   -- the gold per hour counter (Farm.lua) reads coins too
 
 function ns.AddMoney(copper)
     if not DB or not copper or copper <= 0 or not ctx.inst then return end   -- dungeons only
@@ -462,7 +481,7 @@ local function OnPlayerMoney()
 end
 
 -------------------------------------------------------------------------------
---  Group members and their guilds (for the group stats window)
+--  Group members and their guilds (for the player stats window)
 -------------------------------------------------------------------------------
 local function GroupUnits()
     local units = { "player" }
@@ -579,7 +598,10 @@ ns.AH_SOURCES = {
 
 local ahMiss = {}
 -- After switching the price source: items without a price may find one now.
-function ns.ResetAHMisses() wipe(ahMiss) end
+function ns.ResetAHMisses()
+    wipe(ahMiss)
+    if DB then DB.ahResetAt = time() end   -- saved misses from before count as untried
+end
 
 function ns.AHLookup(itemID, link)
     if not itemID then return nil end
@@ -601,14 +623,22 @@ function ns.HasAH()
 end
 
 -- The AH price of a record: taken when the item dropped; older records look it up once.
+-- A miss is saved (rec.ahTry) and tried again only a day later or after switching the
+-- price source: otherwise every /reload asked the price addon for every old item again.
 function ns.AH(rec)
     if rec.ah then return rec.ah end
     if ahMiss[rec] then return nil end
+    if rec.ahTry and rec.ahTry > (DB and DB.ahResetAt or 0) and time() - rec.ahTry < 86400 then
+        ahMiss[rec] = true
+        return nil
+    end
     local price = ns.AHLookup(ns.ItemID(rec), rec.link)
     if price then
         rec.ah = price
+        rec.ahTry = nil
     else
         ahMiss[rec] = true
+        rec.ahTry = time()
     end
     return price
 end
@@ -1248,7 +1278,7 @@ local function Help()
     print("  /rolls  (/nl) - " .. L["toggle the loot roll window"])
     print("  /rolls options - " .. L["open the options"])
     print("  /rolls history  (/rollhistory) - " .. L["open the roll history"])
-    print("  /rolls players - " .. L["group stats: who won how much"])
+    print("  /rolls players - " .. L["player stats: who won how much"])
     print("  /rolls battle - " .. L["loot battle: tip who wins each category"])
     print("  /rolls gold - " .. L["gold won per dungeon in chat"])
     print("  /rolls news - " .. L["what's new in this version"])
@@ -1349,6 +1379,10 @@ SlashCmdList.NIBBELZLOOTBATTLE = function() ns.Battle:Command() end
 SLASH_NIBBELZLOOTHISTORY1 = "/rollhistory"
 SlashCmdList.NIBBELZLOOTHISTORY = function() ns.History:Toggle() end
 
+SLASH_NIBBELZLOOTFARM1 = "/goldhour"
+SLASH_NIBBELZLOOTFARM2 = "/gph"
+SlashCmdList.NIBBELZLOOTFARM = function() ns.Farm:Toggle() end
+
 SLASH_NIBBELZLOOTREALS1 = "/reals"
 SlashCmdList.NIBBELZLOOTREALS = function(msg)
     msg = (msg or ""):lower()
@@ -1366,6 +1400,8 @@ function NibbelzLoot_OnAddonCompartmentClick(_, button)
         ns.GroupStats:Toggle()
     elseif IsAltKeyDown() then
         ns.Battle:Command()
+    elseif button == "RightButton" and IsShiftKeyDown() then
+        ns.Farm:Toggle()      -- Shift + right-click: gold per hour
     elseif button == "RightButton" then
         ns.Live:Toggle()
     elseif IsShiftKeyDown() then

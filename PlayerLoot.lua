@@ -1,4 +1,4 @@
--- PlayerLoot.lua: one player's loot history (right-click a name in Group stats).
+-- PlayerLoot.lua: one player's loot history (right-click a name in Player stats).
 -- Every item they won (or every roll they made), newest first, with their pick,
 -- roll, place and value. Small by default (about five items), scrolls, resizable.
 local _, ns = ...
@@ -96,6 +96,43 @@ local function ItemTip(owner, rec)
     else
         HideCompare()
     end
+end
+
+-- Shared with the roll history (History.lua): the same tooltip, the same setting.
+ns.LootItemTip, ns.HideCompare, ns.LootTipMode = ItemTip, HideCompare, TipMode
+
+-- The "Tooltip: off / hover / compare" button. Every window that has one shows the
+-- same setting (opts.lootTip); clicking one switches all of them.
+local tipButtons = {}
+local function PaintTipButtons()
+    for _, b in ipairs(tipButtons) do
+        b.text:SetText(L[TIP_LABEL[TipMode()]])
+        b:SetActive(TipMode() ~= "off")
+    end
+end
+function ns.TipModeButton(parent, w, h)
+    local b = St.Button(parent, L[TIP_LABEL[TipMode()]], w or 120, h or 18, function()
+        local cur, nextMode = TipMode(), "off"
+        for i, m in ipairs(TIP_MODES) do
+            if m == cur then nextMode = TIP_MODES[i % #TIP_MODES + 1] end
+        end
+        ns.db.opts.lootTip = nextMode
+        PaintTipButtons()
+    end)
+    b:SetScript("OnEnter", function(self)
+        if self.Paint then self:Paint() end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(L["Item tooltip on hover"])
+        GameTooltip:AddLine(L["Click to switch: off, hover, hover and compare with your equipped item."], 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function(self)
+        if self.Paint then self:Paint() end
+        GameTooltip:Hide()
+    end)
+    tipButtons[#tipButtons + 1] = b
+    PaintTipButtons()
+    return b
 end
 
 local function Make(l)
@@ -231,29 +268,8 @@ local function Init()
     nameText:SetPoint("TOPLEFT", 12, -38)
     nameText:SetPoint("RIGHT", filterButtons.won, "LEFT", -8, 0)
     nameText:SetHeight(16)
-    local tipButton
-    tipButton = St.Button(frame, L[TIP_LABEL[TipMode()]], 120, 18, function()
-        local cur, nextMode = TipMode(), "off"
-        for i, m in ipairs(TIP_MODES) do
-            if m == cur then nextMode = TIP_MODES[i % #TIP_MODES + 1] end
-        end
-        ns.db.opts.lootTip = nextMode
-        tipButton.text:SetText(L[TIP_LABEL[nextMode]])
-        tipButton:SetActive(nextMode ~= "off")
-    end)
-    tipButton:SetActive(TipMode() ~= "off")
+    local tipButton = ns.TipModeButton(frame, 120, 18)
     tipButton:SetPoint("TOPRIGHT", -8, -58)
-    tipButton:SetScript("OnEnter", function(self)
-        if self.Paint then self:Paint() end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(L["Item tooltip on hover"])
-        GameTooltip:AddLine(L["Click to switch: off, hover, hover and compare with your equipped item."], 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    tipButton:SetScript("OnLeave", function(self)
-        if self.Paint then self:Paint() end
-        GameTooltip:Hide()
-    end)
 
     summary = St.Text(frame, 10)
     summary:SetPoint("TOPLEFT", 12, -62)
@@ -276,7 +292,7 @@ local function Init()
     end)
 end
 
--- p: a Group stats row (name, c, g, runs); since / scope: the time range shown there.
+-- p: a Player stats row (name, c, g, runs); since / scope: the time range shown there.
 function PL:Open(p, since, scope)
     if not (p and p.name) then return end
     if not frame then Init() end

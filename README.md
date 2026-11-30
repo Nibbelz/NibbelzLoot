@@ -9,7 +9,7 @@ English and German.
 ## Features
 - **Loot Rolls window**: one card per item with a timer, every player's choice and roll, class colours. Collapsible, scrollable, resizable. You choose how long it stays open after the last roll (never opens, 1-60 seconds, or stays open).
 - **Roll history**: by day and dungeon, with vendor value, AH value and looted money (gold, silver, copper). Pick which stats you see, for only you or the whole group. Search items or players.
-- **Group stats**: everyone you ran with, items, gold and AH value won, sortable, grouped by guild, compare players over the runs you did together. Right-click a player for their loot history.
+- **Player stats**: everyone you ran with, items, gold and AH value won, sortable, grouped by guild, compare players over the runs you did together. Right-click a player for their loot history.
 - **Quest loot reminder**: enemies that drop an item your quest still needs are marked in their tooltip; after the kill the item's icon pops up on screen (movable, size and time adjustable, can be switched off). Separate switches for dungeons and outdoors.
 - **Undermine Reals**: which bosses from Sunken Temple / Blackrock Depths on already gave you today's Tarnished Undermine Reals, your total and the time until reset. Searchable, per character.
 - **Fair share**: who has to trade whom how much so everyone ends up with the same gold. Only counts in dungeons, early leavers only share until they leave.
@@ -23,7 +23,7 @@ English and German.
 | `/nl` or `/rolls` | Loot Rolls window |
 | `/rolls options` | Options |
 | `/rollhistory` | Roll history |
-| `/rolls players` | Group stats |
+| `/rolls players` | Player stats |
 | `/fairshare` | Fair share |
 | `/lootbattle` | Loot battle |
 | `/reals` | Undermine Reals |

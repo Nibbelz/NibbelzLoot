@@ -1,5 +1,26 @@
 # Nibbelz Loot
 
+## 1.6.4 (minor)
+
+- New: **Gold per hour** (`/goldhour` or `/gph`, Shift + right-click on the minimap button, Options > Menus).
+  - Start, pause, "Stop & save" and reset a farm session. It counts what you loot yourself (items and coins) and the time it runs (time offline does not count).
+  - Shows gold per hour, the session time and zone, money looted, vendor value, AH value, disenchant value (TradeSkillMaster "destroy" price or the Auctionator price API, which NaowhForever also answers), the number of items and the most valuable item. The items list sorts the loot by value.
+  - History of finished sessions (zone, date, time, gold per hour, best item in the tooltip); right-click one to delete it.
+  - The window is small (300 pixels wide, only as tall as the rows you show) so it can stay open while farming; "+" folds out the items and history list.
+  - Options > Gold per hour: what "per hour" counts (best value, vendor, AH or disenchant value), which rows the window shows, start a session by itself when you loot, delete the farm history.
+- Windows show the current character's first name in the title (e.g. "Nibbelz  Loot Rolls"); Options > General "Show the surname in window titles" adds the surname. The addon's own name stays on the options and the minimap button.
+- "Group stats" is now called "Player stats" everywhere.
+- Options: the category "Windows" is now called "Menus".
+- Fewer frame spikes:
+  - Minimap tooltip: its sums over the whole history (up to 5000 items) are kept until something changes; "today" is a time comparison instead of a date text per item.
+  - AH prices: an item without a price is asked again only after a day (or after switching the price source), instead of after every /reload for all old items at once.
+  - Day keys in the roll history are remembered instead of made again for every item.
+  - Quest loot: new nameplates in a big pull are checked two per frame instead of all in one frame.
+- Roll History: the "Tooltip: off / hover / compare" button (from the player loot history) is now also in the Roll History's detail panel. Both windows share the setting; switching one switches the other.
+- Options > Loot icons: two switches right at the top turn the icons on or off, each on its own: "Quest item icon" (after a kill) and "Undermine Real icon" (the reminder after a boss kill). They replace the two switches further down.
+- Overlap check: at login (once) and in Options > Loot icons the addon tells you when another addon does the same: NaowhForever's own Undermine Real Reminder (two blinking Reals) or Questie's quest objectives in enemy tooltips.
+- Minimap tooltip: the mouse shortcuts come in two columns. New switches under Options > General (two columns of three) choose what it shows: this run, gold won today, gold won in total, gold per hour, Undermine Reals today, mouse shortcuts.
+
 ## 1.6.2 (minor)
 
 - Options > General: "Gold per dungeon in chat" now sits next to the style, and "AH prices" has its own row with its note right below it.

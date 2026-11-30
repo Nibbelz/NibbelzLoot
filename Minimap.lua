@@ -63,45 +63,89 @@ end
 -------------------------------------------------------------------------------
 --  Tooltip (also used by the addon compartment entry)
 -------------------------------------------------------------------------------
+-- What the tooltip shows is chosen in Options > General (opts.tip*, all on
+-- by default). The shortcuts come in two columns so the tooltip stays compact.
+local function TipOn(key)
+    local o = ns.db and ns.db.opts
+    return not (o and o[key] == false)
+end
+
+-- The sums over the whole history, kept until something changes (ns.dataVersion),
+-- the day turns or another run starts: hovering the button costs nothing then.
+local sums = {}
+local function Sums(db)
+    local v = ns.CurrentVisit()
+    local todayStart = ns.TodayStart()
+    local vid = v and v.id or 0
+    if sums.version == ns.dataVersion and sums.day == todayStart and sums.vid == vid and sums.n == #db.rolls then
+        return sums, v
+    end
+    local s = { version = ns.dataVersion, day = todayStart, vid = vid, n = #db.rolls,
+        runWon = 0, runGold = 0, runAH = 0, dayGold = 0, dayAH = 0, allGold = 0, allAH = 0 }
+    for _, rec in ipairs(db.rolls) do
+        if rec.mw then
+            local sell, ah = rec.sell or 0, ns.AH(rec) or 0
+            s.allGold, s.allAH = s.allGold + sell, s.allAH + ah
+            if rec.t >= todayStart then s.dayGold, s.dayAH = s.dayGold + sell, s.dayAH + ah end
+            if rec.v == vid then
+                s.runWon = s.runWon + 1
+                s.runGold, s.runAH = s.runGold + sell, s.runAH + ah
+            end
+        end
+    end
+    sums = s
+    return s, v
+end
+
 function ns.FillTooltip(tip)
     tip:AddLine("|cffffd100Nibbelz|r Loot")
     local db = ns.db
-    if db then
-        local today = ns.DayKey(time())
-        local v = ns.CurrentVisit()
-        local runWon, runGold, dayGold, allGold = 0, 0, 0, 0
-        local runAH, dayAH, allAH = 0, 0, 0
-        for _, rec in ipairs(db.rolls) do
-            if rec.mw then
-                local sell, ah = rec.sell or 0, ns.AH(rec) or 0
-                allGold, allAH = allGold + sell, allAH + ah
-                if ns.DayKey(rec.t) == today then dayGold, dayAH = dayGold + sell, dayAH + ah end
-                if v and rec.v == v.id then
-                    runWon = runWon + 1
-                    runGold, runAH = runGold + sell, runAH + ah
-                end
-            end
-        end
+    if db and (TipOn("tipRun") or TipOn("tipToday") or TipOn("tipTotal")) then
+        local s, v = Sums(db)
+        local runWon, runGold, runAH = s.runWon, s.runGold, s.runAH
+        local dayGold, dayAH, allGold, allAH = s.dayGold, s.dayAH, s.allGold, s.allAH
         local function Value(gold, ah)
             if ah > 0 then return ns.Money(gold) .. "  |cff9a9a9aAH|r " .. ns.Money(ah) end
             return ns.Money(gold)
         end
         tip:AddLine(" ")
-        if v then
+        if v and TipOn("tipRun") then
             tip:AddDoubleLine(format("%s: %s", L["This run"], v.place), Value(runGold, runAH), 1, 1, 1, 1, 1, 1)
             tip:AddLine("|cff9a9a9a" .. format(L["won %d"], runWon) .. "|r")
         end
-        tip:AddDoubleLine(L["Gold won"] .. " (" .. L["Today"] .. ")", Value(dayGold, dayAH), 1, 1, 1, 1, 1, 1)
-        tip:AddDoubleLine(L["Gold won"] .. " (" .. L["Total"] .. ")", Value(allGold, allAH), 1, 1, 1, 1, 1, 1)
+        if TipOn("tipToday") then
+            tip:AddDoubleLine(L["Gold won"] .. " (" .. L["Today"] .. ")", Value(dayGold, dayAH), 1, 1, 1, 1, 1, 1)
+        end
+        if TipOn("tipTotal") then
+            tip:AddDoubleLine(L["Gold won"] .. " (" .. L["Total"] .. ")", Value(allGold, allAH), 1, 1, 1, 1, 1, 1)
+        end
     end
-    tip:AddLine(" ")
-    tip:AddLine(L["Left-click: options"], 0.8, 0.8, 0.8)
-    tip:AddLine(L["Shift + left-click: roll history"], 0.8, 0.8, 0.8)
-    tip:AddLine(L["Right-click: loot roll window"], 0.8, 0.8, 0.8)
-    tip:AddLine(L["Ctrl-click: group stats"], 0.8, 0.8, 0.8)
-    tip:AddLine(L["Alt-click: loot battle"], 0.8, 0.8, 0.8)
-    tip:AddLine(L["Middle-click: fair share"], 0.8, 0.8, 0.8)
-    tip:AddLine(L["Drag: move the button"], 0.8, 0.8, 0.8)
+    -- Gold per hour: the running farm session.
+    if db and TipOn("tipFarm") and ns.Farm and ns.Farm.TooltipLines then
+        local lines = ns.Farm:TooltipLines()
+        if #lines > 0 then
+            tip:AddLine(" ")
+            for _, l in ipairs(lines) do tip:AddDoubleLine(l[1], l[2], 1, 1, 1, 1, 1, 1) end
+        end
+    end
+    -- Undermine Reals today.
+    if db and TipOn("tipReals") and ns.Reals and ns.Reals.TodaySummary then
+        local got, bosses = ns.Reals:TodaySummary()
+        if got > 0 then
+            tip:AddDoubleLine(L["Undermine Reals"] .. " (" .. L["Today"] .. ")",
+                format(L["+%d from %d bosses"], got, bosses), 1, 1, 1, 1, 0.82, 0)
+        end
+    end
+    if TipOn("tipKeys") then
+        tip:AddLine(" ")
+        local keys = {
+            { L["Left-click: options"], L["Shift + left-click: roll history"] },
+            { L["Right-click: loot roll window"], L["Shift + right-click: gold per hour"] },
+            { L["Ctrl-click: player stats"], L["Alt-click: loot battle"] },
+            { L["Middle-click: fair share"], L["Drag: move the button"] },
+        }
+        for _, k in ipairs(keys) do tip:AddDoubleLine(k[1], k[2], 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end
+    end
 end
 
 -------------------------------------------------------------------------------
@@ -140,6 +184,8 @@ local function Build()
             ns.Battle:Command()
         elseif which == "MiddleButton" then
             ns.Share:Toggle()
+        elseif which == "RightButton" and IsShiftKeyDown() then
+            ns.Farm:Toggle()      -- Shift + right-click: gold per hour
         elseif which == "RightButton" then
             ns.Live:Toggle()
         elseif IsShiftKeyDown() then

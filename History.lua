@@ -380,7 +380,15 @@ end
 -------------------------------------------------------------------------------
 --  Middle: items / stats
 -------------------------------------------------------------------------------
+-- The item tooltip follows the "Tooltip: off / hover / compare" setting (the button
+-- in the detail panel, shared with the player loot history in PlayerLoot.lua).
+-- "hover" keeps the game's comparison away while the mouse stays on it.
 local function ShowItemTip(owner, rec)
+    if ns.LootItemTip then
+        ns.LootItemTip(owner, rec)
+        if ns.LootTipMode() == "hover" then owner:SetScript("OnUpdate", ns.HideCompare) end
+        return
+    end
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
     if not pcall(GameTooltip.SetHyperlink, GameTooltip, rec.link) then
         GameTooltip:AddLine(rec.n or "?")
@@ -423,8 +431,10 @@ local function ListMake(l)
         if self.item and self.item.rec then ShowItemTip(self, self.item.rec) end
     end)
     row:SetScript("OnLeave", function(self)
+        self:SetScript("OnUpdate", nil)
         self:PaintState(self.selected)
         GameTooltip:Hide()
+        if ns.HideCompare then ns.HideCompare() end
     end)
     return row
 end
@@ -584,13 +594,20 @@ local function BuildDetail(parent)
     d.icon:SetPoint("TOPLEFT", 10, -10)
     d.icon:EnableMouse(true)
     d.icon:SetScript("OnEnter", function(self) if d.rec then ShowItemTip(self, d.rec) end end)
-    d.icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    d.icon:SetScript("OnLeave", function(self)
+        self:SetScript("OnUpdate", nil)
+        GameTooltip:Hide()
+        if ns.HideCompare then ns.HideCompare() end
+    end)
+    -- Item tooltip on hover: off / hover / compare.
+    d.tipMode = ns.TipModeButton and ns.TipModeButton(d, 110, 18)
+    if d.tipMode then d.tipMode:SetPoint("TOPRIGHT", -8, -10) end
     d.icon:SetScript("OnMouseUp", function()
         if d.rec and IsModifiedClick("CHATLINK") then HandleModifiedItemClick(d.rec.link) end
     end)
     d.name = St.Text(d, 13)
     d.name:SetPoint("TOPLEFT", d.icon, "TOPRIGHT", 8, -2)
-    d.name:SetPoint("RIGHT", d, "RIGHT", -8, 0)
+    d.name:SetPoint("RIGHT", d, "RIGHT", d.tipMode and -124 or -8, 0)
     d.where = St.Text(d, 10)
     d.where:SetPoint("TOPLEFT", d.name, "BOTTOMLEFT", 0, -5)
     d.where:SetPoint("RIGHT", d, "RIGHT", -8, 0)
@@ -716,7 +733,7 @@ function History:Init()
     logo:SetTexture("Interface\\Buttons\\UI-GroupLoot-Dice-Up")
     frame.title:ClearAllPoints()
     frame.title:SetPoint("LEFT", logo, "RIGHT", 6, 0)
-    local players = St.Button(frame.bar, L["Group stats"], 120, 18, function() ns.GroupStats:Toggle() end)
+    local players = St.Button(frame.bar, L["Player stats"], 120, 18, function() ns.GroupStats:Toggle() end)
     local gear = St.IconButton(frame.bar, "Interface\\Buttons\\UI-OptionsButton", 14, L["Options"],
         function() ns.Options:Toggle() end)
     gear:SetPoint("RIGHT", frame.close, "LEFT", -8, 0)
