@@ -414,6 +414,10 @@ local function ListMake(l)
     row.stateIcon = row:CreateTexture(nil, "OVERLAY")
     row.stateIcon:SetSize(13, 13)
     row.stateIcon:SetPoint("RIGHT", row.value, "LEFT", -3, 0)
+    -- "Your roll" above the pick and roll on the right, so it is clear whose it is.
+    row.who = St.Text(row, 9, "RIGHT")
+    row.who:SetPoint("BOTTOMRIGHT", row.value, "TOPRIGHT", 0, 1)
+    row.who:SetTextColor(1, 1, 1, 0.45)
     row.sep = St.Fill(row, { 1, 1, 1, 0.07 }, "BORDER")
     row.sep:SetPoint("BOTTOMLEFT", 6, 2); row.sep:SetPoint("BOTTOMRIGHT", -6, 2); row.sep:SetHeight(1)
     row:SetScript("OnClick", function(self)
@@ -451,6 +455,7 @@ local function ListFill(row, item)
     row.title:SetTextColor(1, 1, 1, 1)
     row.value:SetTextColor(1, 1, 1, 0.9)
     row.value:SetText("")
+    row.who:SetText("")
     row:EnableMouse(kind == "item")
 
     if kind == "item" then
@@ -500,6 +505,8 @@ local function ListFill(row, item)
             St.SetStateIcon(row.stateIcon, s)
             row.value:SetText(r or "")
             if w then row.value:SetTextColor(St.Accent()) end
+            -- Your own roll (not a searched player's): say so above it.
+            if not m then row.who:SetText(L["Your roll"]) end
         elseif m then
             row.value:SetText("|cff777777-|r")
         end
@@ -618,14 +625,11 @@ local function BuildDetail(parent)
     d.value = St.Text(d, 10)
     d.value:SetPoint("TOPLEFT", 10, -74)
     d.value:SetPoint("RIGHT", d, "RIGHT", -8, 0)
-    d.mine = St.Text(d, 10)
-    d.mine:SetPoint("TOPLEFT", 10, -90)
-    d.mine:SetPoint("RIGHT", d, "RIGHT", -8, 0)
     local sep = St.Fill(d, { 1, 1, 1, 0.07 }, "BORDER")
-    sep:SetPoint("TOPLEFT", 8, -108); sep:SetPoint("TOPRIGHT", -8, -108); sep:SetHeight(1)
+    sep:SetPoint("TOPLEFT", 8, -92); sep:SetPoint("TOPRIGHT", -8, -92); sep:SetHeight(1)
     d.sep = sep
     d.players = St.List(d, 22, DetailMake, DetailFill)
-    d.players:SetPoint("TOPLEFT", 4, -114)
+    d.players:SetPoint("TOPLEFT", 4, -98)
     d.players:SetPoint("BOTTOMRIGHT", -4, 4)
     d.placeholder = St.Text(d, 11, "CENTER")
     d.placeholder:SetPoint("CENTER")
@@ -635,7 +639,7 @@ local function BuildDetail(parent)
     function d:Display(rec)
         self.rec = rec
         local has = rec ~= nil
-        for _, region in ipairs({ self.icon, self.name, self.where, self.result, self.value, self.mine, self.sep, self.players }) do
+        for _, region in ipairs({ self.icon, self.name, self.where, self.result, self.value, self.sep, self.players }) do
             region:SetShown(has)
         end
         self.placeholder:SetShown(not has)
@@ -649,12 +653,6 @@ local function BuildDetail(parent)
         local ah = ns.AH(rec)
         self.value:SetText(format("|cff9a9a9a%s:|r %s     |cff9a9a9a%s:|r %s", L["Vendor value"], ns.Money(rec.sell or 0),
             L["AH value"], ah and ns.Money(ah) or "|cff666666-|r"))
-        if rec.my and rec.my ~= S.NONE then
-            local info = ns.StateInfo(rec.my)
-            self.mine:SetText(format("|cff9a9a9a%s:|r %s %s %s", L["Your roll"], St.StateMarkup(rec.my, 11), info.label, rec.mr or ""))
-        else
-            self.mine:SetText("")
-        end
         self.players:SetData(rec.rolls or {})
     end
     return d
@@ -677,14 +675,27 @@ function History:Refresh(keepOffset)
     local sum = ns.Sum(scoped)
     local q = Query()
     if q ~= "" and state.tab == "rolls" then
-        -- Searching: the whole history. Count what the found player(s) won.
-        local won = 0
+        -- Searching: the whole history. A player found: what they won. An item found:
+        -- how often you won it (the items found by name, not by a player).
+        local won, itemHits, youWon = 0, 0, 0
         for _, rec in ipairs(shown) do
             local m = matches[rec]
-            if m and m.w then won = won + 1 end
+            if m then
+                if m.w then won = won + 1 end
+            else
+                itemHits = itemHits + 1
+                if rec.mw then youWon = youWon + 1 end
+            end
+        end
+        local parts = { format(L["%d items found"], #shown) }
+        if won > 0 then parts[#parts + 1] = format(L["won %d"], won) end
+        if itemHits > 0 then
+            local ar, ag, ab = St.Accent()
+            parts[#parts + 1] = format("|cff%02x%02x%02x%s|r", ar * 255, ag * 255, ab * 255,
+                format(L["you won it %d of %d times"], youWon, itemHits))
         end
         midTitle:SetText(format(L["Search: %s"], state.search))
-        midSummary:SetText(format(L["%d items found"], #shown) .. (won > 0 and ("   ·   " .. format(L["won %d"], won)) or ""))
+        midSummary:SetText(table.concat(parts, "   ·   "))
     else
         midTitle:SetText(SelectionTitle())
         midSummary:SetText(format(L["%d items, %d visits, won %d"], sum.items, sum.visits, sum.won) .. "   ·   " .. ns.Money(sum.gold))

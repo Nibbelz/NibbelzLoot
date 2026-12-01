@@ -1,6 +1,6 @@
 -- Loot.lua: who in the group looted what, read from the game's loot lines
 -- ("X receives loot: [item]x2."), with each item's quality, vendor and AH value.
--- The fair share window and the loot battle listen to it. Also: ns.Settle, the
+-- The fair share window listens to it. Also: ns.Settle, the
 -- "who hands whom how much" sum both of them use.
 local _, ns = ...
 
@@ -55,8 +55,8 @@ local function Dispatch(name, link, count)
 end
 
 local function OnLoot(text)
-    -- Solo nobody needs it: no fair share, no battle. Skip the work.
-    if not (IsInGroup() or (ns.Battle and ns.Battle:Active())) then return end
+    -- Solo nobody needs it: no fair share. Skip the work.
+    if not IsInGroup() then return end
     text = Plain(text, "string")   -- the game hides some chat from addons in fights
     if not text then return end
     for _, p in ipairs(PATTERNS) do

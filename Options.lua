@@ -28,15 +28,12 @@ local function Apply()
     controls.minimap:SetChecked(not o.minimapHide)
     controls.style:Update()
     controls.ahSource:Update()
-    controls.battleOffer:SetChecked(o.battleOffer)
-    controls.battleAnnounce:SetChecked(o.battleAnnounce)
     controls.questDungeon:SetChecked(o.questLootDungeon)
     controls.questWorld:SetChecked(o.questLootWorld)
     controls.questIcon:SetChecked(o.questIcon ~= false)
     controls.questIconScale:SetValue(math.floor((o.questIconScale or 1) * 100 + 0.5))
     controls.questIconTime:SetValue(o.questIconTime or 3)
     controls.questDoneHint:SetChecked(o.questDoneHint ~= false)
-    controls.questDoneSound:SetChecked(o.questDoneSound == true)
     controls.realIcon:SetChecked(o.realIcon ~= false)
     controls.realIconScale:SetValue(math.floor((o.realIconScale or 1) * 100 + 0.5))
     controls.realIconTime:SetValue(o.realIconTime or 61)
@@ -273,11 +270,9 @@ local function Build()
             ns.Live:ApplyScale()
             ns.History:ApplyScale()
             ns.GroupStats:ApplyScale()
-            ns.Battle:ApplyScale()
             ns.Share:ApplyScale()
             ns.Reals:ApplyScale()
             ns.Farm:ApplyScale()
-            ns.BattleHistory:ApplyScale()
         end)
     Full(controls.scale, 44)
     -- 0 = never opens by itself, 1-60 s after the last roll, STAY_OPEN = stays open.
@@ -368,12 +363,19 @@ local function Build()
 
     -- Loot icons: quest items to loot (tooltip line, icon after the kill) and the
     -- Undermine Real reminder after a boss kill.
+    -- Sub-heading inside a category ("Quest loot", "Undermine Reals"): bigger, in the
+    -- accent colour, with a line, so you see at a glance where each part starts.
     local function SubTitle(text)
-        local fs = St.Text(body, 11)
+        y = y + 4
+        local fs = St.Text(body, 14)
         fs:SetPoint("TOPLEFT", PAD, -y)
         fs:SetText(text)
-        fs:SetTextColor(1, 1, 1, 0.9)
-        y = y + 20
+        fs:SetTextColor(St.Accent())
+        local line = St.Fill(body, { 1, 1, 1, 0.12 }, "BORDER")
+        line:SetPoint("TOPLEFT", fs, "BOTTOMLEFT", 0, -3)
+        line:SetPoint("RIGHT", body, "RIGHT", -PAD, 0)
+        line:SetHeight(1)
+        y = y + 26
     end
     Section("lootIcons", L["LOOT ICONS"])
     -- The two icons, each switched on its own: quest item after a kill, Undermine Real.
@@ -435,10 +437,6 @@ local function Build()
         ns.db.opts.questDoneHint = on
     end)
     Full(controls.questDoneHint, 26)
-    controls.questDoneSound = St.Checkbox(body, L["Play a sound then"], function(on)
-        ns.db.opts.questDoneSound = on
-    end)
-    Full(controls.questDoneSound, 26)
     y = y + 8
 
     -- Undermine Reals: blink a Real after a boss that drops one, until you loot it.
@@ -465,35 +463,9 @@ local function Build()
     Row({ controls.realIconMove }, 2)
     EndSection()
 
-    -- Loot battle
-    Section("battle", L["LOOT BATTLE"])
-    controls.battleOffer = St.Checkbox(body, L["Remind me of the battle when entering a dungeon"], function(on)
-        ns.db.opts.battleOffer = on
-    end)
-    Full(controls.battleOffer, 26)
-    controls.battleAnnounce = St.Checkbox(body, L["Post the result in group chat (my battles)"], function(on)
-        ns.db.opts.battleAnnounce = on
-    end)
-    Full(controls.battleAnnounce, 26)
-    -- Past battles: a list (right-click one to delete it), or delete them all.
-    local clearBattles = Btn(L["Delete battle history"], function()
-        local n = #(ns.db.battles or {})
-        if n == 0 then return end
-        St.Confirm(format(L["Delete the whole loot battle history (%d battles)? This cannot be undone."], n), function()
-            wipe(ns.db.battles)
-            ns.BattleHistory:Refresh()
-        end)
-    end)
-    clearBattles.danger = true
-    clearBattles:Paint()
-    Row({ Btn(L["Loot battle"], function() ns.Battle:Command() end),
-        Btn(L["Battle history"], function() ns.BattleHistory:Toggle() end) })
-    Row({ clearBattles }, 2)
-    EndSection()
-
     local hint = St.Text(content, 10)
     hint:SetWordWrap(true)
-    hint:SetText("/nl   ·   /rolls   ·   /rollhistory   ·   /lootbattle   ·   /fairshare   ·   /reals   ·   /rolls options")
+    hint:SetText("/nl   ·   /rolls   ·   /rollhistory   ·   /fairshare   ·   /reals   ·   /rolls options")
     hint:SetTextColor(1, 1, 1, 0.35)
 
     -- Stack the categories (folded ones show just their header) and size the rows.

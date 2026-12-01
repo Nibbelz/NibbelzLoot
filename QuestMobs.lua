@@ -83,8 +83,8 @@ end
 function QM:QuestLogChanged() mine = nil end
 
 -------------------------------------------------------------------------------
---  Done: when the last item of a quest objective is looted, a short hint (and,
---  if switched on, a sound). opts.questDoneHint (on by default), opts.questDoneSound (off).
+--  Done: when the last item of a quest objective is looted, a short hint
+--  (opts.questDoneHint, on by default).
 -------------------------------------------------------------------------------
 local progress   -- ["questID:index"] = finished, for every item objective in your log
 
@@ -104,10 +104,6 @@ local function Announce(title, item, questDone)
         else
             ns.Print(msg)
         end
-    end
-    if o.questDoneSound then
-        local kit = SOUNDKIT and (SOUNDKIT.IG_QUEST_LIST_COMPLETE or SOUNDKIT.READY_CHECK)
-        pcall(PlaySound, kit or 878, "Master")
     end
 end
 

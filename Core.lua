@@ -243,20 +243,17 @@ local DEFAULTS = {
     scale = 1,
     minimapAngle = 200,  -- where the minimap button sits (degrees)
     minimapHide = false,
-    battleOffer = true,      -- remind of /rolls battle when entering a dungeon in a group
-    battleAnnounce = false,  -- post the battle result in group chat
     sound100 = true,         -- play a sound when someone rolls a 100
     hideRollChat = true,     -- hide the game's roll lines in chat (Loot.lua)
     autoClose = true,        -- close the roll window once every roll is done
     theme = "nibbelz",       -- window style (Style.lua), applied at load
     questLootDungeon = true, -- mark enemies you must loot for a quest, in dungeons (QuestMobs.lua)
     questLootWorld = true,   -- ... and outdoors
-    questIcon = true,        -- after killing one: the quest item's icon on screen
+    questIcon = false,       -- after killing one: the quest item's icon on screen (off on a new install)
     questIconScale = 1,
     questIconTime = 3,       -- seconds
     questDoneHint = true,    -- a short hint when the last item of a quest objective is looted
-    questDoneSound = false,  -- ... and a sound (off by default)
-    realIcon = true,         -- after a boss that drops Reals: blink a Real until you loot it (Reals.lua)
+    realIcon = false,        -- after a boss that drops Reals: blink a Real until you loot it (Reals.lua; off on a new install)
     realIconScale = 1,
     realIconTime = 61,       -- 1-60 seconds, 61 = until looted
 }
@@ -1279,7 +1276,6 @@ local function Help()
     print("  /rolls options - " .. L["open the options"])
     print("  /rolls history  (/rollhistory) - " .. L["open the roll history"])
     print("  /rolls players - " .. L["player stats: who won how much"])
-    print("  /rolls battle - " .. L["loot battle: tip who wins each category"])
     print("  /rolls gold - " .. L["gold won per dungeon in chat"])
     print("  /rolls news - " .. L["what's new in this version"])
     print("  /rolls test | cleartest - " .. L["preview the window with fake rolls / remove them"])
@@ -1299,8 +1295,6 @@ SlashCmdList.NIBBELZLOOT = function(msg)
         ns.Live:Toggle()
     elseif cmd == "history" or cmd == "h" then
         ns.History:Toggle()
-    elseif cmd == "battle" or cmd == "duel" then
-        ns.Battle:Command()
     elseif cmd == "group" or cmd == "players" or cmd == "stats" then
         ns.GroupStats:Toggle()
     elseif cmd == "options" or cmd == "config" or cmd == "opt" then
@@ -1336,7 +1330,6 @@ SlashCmdList.NIBBELZLOOT = function(msg)
             ns.Live:ApplyScale()
             ns.History:ApplyScale()
             ns.GroupStats:ApplyScale()
-            ns.Battle:ApplyScale()
             ns.Share:ApplyScale()
         end
         ns.Print(format(L["Scale: %s"], tostring(DB.opts.scale)))
@@ -1373,9 +1366,6 @@ end
 SLASH_NIBBELZLOOTSHARE1 = "/fairshare"
 SlashCmdList.NIBBELZLOOTSHARE = function() ns.Share:Toggle() end
 
-SLASH_NIBBELZLOOTBATTLE1 = "/lootbattle"
-SlashCmdList.NIBBELZLOOTBATTLE = function() ns.Battle:Command() end
-
 SLASH_NIBBELZLOOTHISTORY1 = "/rollhistory"
 SlashCmdList.NIBBELZLOOTHISTORY = function() ns.History:Toggle() end
 
@@ -1399,7 +1389,7 @@ function NibbelzLoot_OnAddonCompartmentClick(_, button)
     if IsControlKeyDown() then
         ns.GroupStats:Toggle()
     elseif IsAltKeyDown() then
-        ns.Battle:Command()
+        ns.Reals:Toggle()     -- Alt-click: Undermine Reals
     elseif button == "RightButton" and IsShiftKeyDown() then
         ns.Farm:Toggle()      -- Shift + right-click: gold per hour
     elseif button == "RightButton" then
@@ -1446,7 +1436,6 @@ events:SetScript("OnEvent", function(_, event, a1, a2)
         if ns.GroupStats then ns.GroupStats:Init() end
         if ns.Minimap then ns.Minimap:Init() end
         if ns.Share then ns.Share:Init() end
-        if ns.Battle then ns.Battle:Init() end
         if ns.Options then ns.Options:Init() end
     elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
         UpdateContext()

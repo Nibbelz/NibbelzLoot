@@ -771,17 +771,67 @@ function St.List(parent, rowH, make, fill)
         end
         if scrollable then
             local r, g, b = St.Accent()
-            thumb:SetColorTexture(r, g, b, 0.7)
+            thumb:SetColorTexture(r, g, b, (self.grab or self.bar:IsMouseOver()) and 1 or 0.7)
             local total = #self.data
             local th = max(18, height * (total - maxOffset) / total)
             thumb:SetHeight(th)
             thumb:ClearAllPoints()
             thumb:SetPoint("TOPRIGHT", 0, -(height - th) * self.offset / maxOffset)
-            track:Show(); thumb:Show()
+            self.thumbH = th
+            track:Show(); thumb:Show(); self.bar:Show()
         else
-            track:Hide(); thumb:Hide()
+            track:Hide(); thumb:Hide(); self.bar:Hide()
         end
     end
+
+    -- The scrollbar can be dragged with the mouse: hold the thumb and pull, or click
+    -- the bar to jump there. A wider invisible strip makes it easy to hit.
+    local bar = CreateFrame("Button", nil, l)
+    bar:SetPoint("TOPRIGHT", 2, 0)
+    bar:SetPoint("BOTTOMRIGHT", 2, 0)
+    bar:SetWidth(10)
+    bar:SetFrameLevel(l:GetFrameLevel() + 10)
+    bar:Hide()
+    l.bar = bar
+    -- The cursor's distance from the top of the list, in the list's own units.
+    local function CursorFromTop()
+        local _, cy = GetCursorPosition()
+        return (l:GetTop() or 0) - cy / l:GetEffectiveScale()
+    end
+    local function DragTo(fromTop)
+        local maxOffset = l:MaxOffset()
+        local free = l:GetHeight() - (l.thumbH or 18)
+        if maxOffset <= 0 or free <= 0 then return end
+        local frac = max(0, min(1, (fromTop - (l.grab or 0)) / free))
+        local offset = floor(frac * maxOffset + 0.5)
+        if offset ~= l.offset then
+            l.offset = offset
+            l:Refresh()
+        end
+    end
+    bar:SetScript("OnMouseDown", function(self, button)
+        if button ~= "LeftButton" then return end
+        local y = CursorFromTop()
+        local thumbTop = (l:GetTop() or 0) - (thumb:GetTop() or 0)
+        local th = l.thumbH or 18
+        if y >= thumbTop and y <= thumbTop + th then
+            l.grab = y - thumbTop          -- hold the thumb where it was caught
+        else
+            l.grab = th / 2                -- clicked beside it: centre it on the cursor
+            DragTo(y)
+        end
+        self:SetScript("OnUpdate", function() DragTo(CursorFromTop()) end)
+        l:Refresh()
+    end)
+    bar:SetScript("OnMouseUp", function(self)
+        self:SetScript("OnUpdate", nil)
+        l.grab = nil
+        l:Refresh()
+    end)
+    bar:SetScript("OnEnter", function() l:Refresh() end)
+    bar:SetScript("OnLeave", function() if not l.grab then l:Refresh() end end)
+    bar:EnableMouseWheel(true)
+    bar:SetScript("OnMouseWheel", function(_, delta) l:Scroll(-delta * 3) end)
 
     l:SetScript("OnMouseWheel", function(self, delta) self:Scroll(-delta * 3) end)
     l:SetScript("OnSizeChanged", function(self) self:Scroll(0) end)

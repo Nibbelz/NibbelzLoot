@@ -141,7 +141,7 @@ function ns.FillTooltip(tip)
         local keys = {
             { L["Left-click: options"], L["Shift + left-click: roll history"] },
             { L["Right-click: loot roll window"], L["Shift + right-click: gold per hour"] },
-            { L["Ctrl-click: player stats"], L["Alt-click: loot battle"] },
+            { L["Ctrl-click: player stats"], L["Alt-click: Undermine Reals"] },
             { L["Middle-click: fair share"], L["Drag: move the button"] },
         }
         for _, k in ipairs(keys) do tip:AddDoubleLine(k[1], k[2], 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end
@@ -181,7 +181,7 @@ local function Build()
         if IsControlKeyDown() then
             ns.GroupStats:Toggle()
         elseif IsAltKeyDown() then
-            ns.Battle:Command()
+            ns.Reals:Toggle()     -- Alt-click: Undermine Reals
         elseif which == "MiddleButton" then
             ns.Share:Toggle()
         elseif which == "RightButton" and IsShiftKeyDown() then

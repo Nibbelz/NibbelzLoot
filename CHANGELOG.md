@@ -1,5 +1,16 @@
 # Nibbelz Loot
 
+## 1.6.6 (minor)
+
+- The **loot battle** is removed (window, battle history, options, `/lootbattle`, `/rolls battle`). Saved battles stay in your saved data, they are just not shown any more.
+- Alt-click on the minimap button (and the addon compartment) now opens the Undermine Reals window instead of the loot battle.
+- Options > Loot icons: the "Play a sound then" option for finished quest items is removed.
+- Roll History: the "Your roll" line in the item details is removed (the player list below shows it). In the item list, your own pick and roll on the right now has a small "Your roll" above it.
+- Roll History: searching an item shows how often you won it ("you won it 3 of 7 times").
+- Scrollbars in all lists (Roll History, Player stats, Undermine Reals, gold per hour, ...) can be dragged with the mouse: hold the bar and pull, or click beside it to jump there. The mouse wheel works as before.
+- Loot icons (quest item icon, Undermine Real icon) are off on a new install; switch them on in Options > Loot icons. Existing settings stay as they are.
+- Options > Loot icons: the headings "Quest loot" and "Undermine Reals" are bigger, in the accent colour and with a line, so each part is easy to find.
+
 ## 1.6.5 (minor)
 
 - Loot Rolls window: once a roll is done, the second line of an item shows your own pick and roll ("Your roll: Greed 54", "You passed") instead of the winner a second time; it stays empty when you won. While rolling it still shows who is choosing.

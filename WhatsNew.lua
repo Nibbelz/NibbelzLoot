@@ -14,6 +14,17 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.6",
+        en = {
+            "The loot battle is removed. Alt-click on the minimap button now opens the Undermine Reals window.",
+            "Options > Loot icons: no more sound option for finished quest items; bigger headings for Quest loot and Undermine Reals.",
+            "Roll History: search an item to see how often you won it; your own roll in the list is marked \"Your roll\".",
+        },
+        de = {
+            "Das Loot-Battle ist entfernt. Alt-Klick auf den Minimap-Button öffnet jetzt das Undermine-Reals-Fenster.",
+            "Optionen > Loot-Symbole: keine Sound-Option mehr für fertige Quest-Items; größere Überschriften für Quest-Beute und Undermine-Reals.",
+            "Roll History: Such ein Item, um zu sehen, wie oft du es gewonnen hast; dein eigener Wurf in der Liste ist mit \"Dein Wurf\" markiert.",
+        } },
     { "1.6.5",
         en = { "Loot Rolls window: the second line shows your own roll (empty when you won), long item names no longer run into the winner." },
         de = { "Loot-Rolls-Fenster: Die zweite Zeile zeigt deinen eigenen Wurf (leer, wenn du gewonnen hast), lange Item-Namen laufen nicht mehr in den Gewinner." } },
