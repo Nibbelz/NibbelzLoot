@@ -41,6 +41,9 @@ local function Apply()
     for _, f in ipairs(controls.flags or {}) do f.box:SetChecked(o[f.key] ~= false) end
     if controls.conflicts and ns.Conflicts then controls.conflicts:SetText(ns.Conflicts:Text()) end
     if controls.titleSurname then controls.titleSurname:SetChecked(o.titleSurname == true) end
+    controls.valueAlert:SetChecked(o.valueAlert ~= false)
+    controls.valueAlertGold:SetValue(o.valueAlertGold or 50)
+    controls.valueAlertScale:SetValue(math.floor((o.valueAlertScale or 1) * 100 + 0.5))
 end
 
 local function Build()
@@ -309,6 +312,33 @@ local function Build()
         Btn(L["Undermine Reals"], function() ns.Reals:Toggle() end) })
     EndSection()
 
+    -- Value alert: sound + a banner when something valuable drops or you loot it.
+    Section("valueAlert", L["VALUE ALERT"])
+    controls.valueAlert = St.Checkbox(body, L["Value alert on"], function(on) ns.ValueAlert:SetEnabled(on) end)
+    Full(controls.valueAlert, 26)
+    controls.valueAlertGold = St.Slider(body, L["Alert from a value of"], 5, 500, 5,
+        function(v) return v .. " " .. L["gold"] end,
+        function(v) ns.db.opts.valueAlertGold = v end)
+    Full(controls.valueAlertGold, 44)
+    Note(L["Counts the AH value (vendor value when there is no AH price), for a stack the whole stack."], 30)
+    Full(FlagBox(L["Epic items always"], "valueAlertEpic"), 26)
+    Full(FlagBox(L["Also for items in a group roll"], "valueAlertRolls"), 26)
+    Full(FlagBox(L["Play a sound"], "valueAlertSound"), 26)
+    controls.valueAlertScale = St.Slider(body, L["Banner size"], 50, 200, 5,
+        function(v) return v .. "%" end,
+        function(v)
+            ns.db.opts.valueAlertScale = v / 100
+            ns.ValueAlert:ApplyScale()
+        end)
+    Full(controls.valueAlertScale, 44)
+    controls.valueAlertMove = Btn(L["Move banner"], function()
+        local on = not ns.ValueAlert:IsMoving()
+        ns.ValueAlert:SetMoving(on)
+        controls.valueAlertMove.text:SetText(on and L["Done moving"] or L["Move banner"])
+    end)
+    Row({ Btn(L["Test alert"], function() ns.ValueAlert:Test() end), controls.valueAlertMove })
+    EndSection()
+
     -- Loot icons: quest items to loot (tooltip line, icon after the kill) and the
     -- Undermine Real reminder after a boss kill.
     -- Sub-heading inside a category ("Quest loot", "Undermine Reals"): bigger, in the
@@ -471,6 +501,10 @@ local function Build()
         if ns.Reals:IsReminderMoving() then
             ns.Reals:SetReminderMoving(false)
             controls.realIconMove.text:SetText(L["Move icon"])
+        end
+        if ns.ValueAlert:IsMoving() then
+            ns.ValueAlert:SetMoving(false)
+            controls.valueAlertMove.text:SetText(L["Move banner"])
         end
     end)
     Layout()

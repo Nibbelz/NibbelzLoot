@@ -2,6 +2,23 @@
 local _, ns = ...
 
 local DE = {
+    -- Value alert (ValueAlert.lua)
+    ["Valuable!"] = "Wertvoll!",
+    ["in a group roll"] = "im Gruppenwurf",
+    ["looted"] = "gelootet",
+    ["no price known"] = "kein Preis bekannt",
+    ["Sample item"] = "Beispiel-Item",
+    ["VALUE ALERT"] = "WERT-ALARM",
+    ["Value alert on"] = "Wert-Alarm an",
+    ["Alert from a value of"] = "Alarm ab einem Wert von",
+    ["gold"] = "Gold",
+    ["Epic items always"] = "Epische Items immer",
+    ["Also for items in a group roll"] = "Auch für Items im Gruppenwurf",
+    ["Play a sound"] = "Sound abspielen",
+    ["Banner size"] = "Bannergröße",
+    ["Move banner"] = "Banner verschieben",
+    ["Test alert"] = "Alarm testen",
+    ["Counts the AH value (vendor value when there is no AH price), for a stack the whole stack."] = "Zählt den AH-Wert (Händlerwert, wenn es keinen AH-Preis gibt), bei Stapeln den ganzen Stapel.",
     -- Instances (Instances.lua)
     ["Instances"] = "Instanzen",
     ["this hour"] = "diese Stunde",

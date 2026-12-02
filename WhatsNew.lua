@@ -14,6 +14,13 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.8",
+        en = {
+            "New: value alert. A sound and a small banner when something valuable drops or you loot it (AH value above a threshold, or epic). Set it up in Options > Value alert.",
+        },
+        de = {
+            "Neu: Wert-Alarm. Ein Sound und ein kleines Banner, wenn etwas Wertvolles droppt oder du es lootest (AH-Wert über einer Grenze oder episch). Einstellen unter Optionen > Wert-Alarm.",
+        } },
     { "1.6.7",
         en = {
             "Gold per hour has moved into its own addon, Nibbelz Instance Farm (with a new instance tracker). Install it to keep using it: on its first start it takes over your farm sessions and settings.",

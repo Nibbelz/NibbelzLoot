@@ -1,5 +1,12 @@
 # Nibbelz Loot
 
+## 1.6.8 (minor)
+
+- New: **Value alert**. When something valuable drops in a group roll or you loot it yourself (alone too), a sound plays and a small banner shows the item and its value for 5 seconds. Hover to keep it and see the tooltip, Shift-click to link it, drag to move it.
+  - "Valuable" = its AH value (vendor value when there is no AH price) reaches the threshold; for a stack the whole stack counts. Epic items can always alert.
+  - New options category "Value alert": on / off (on by default), threshold 5-500 gold (default 50), epic items always, also for group rolls, sound, banner size, "Move banner" and "Test alert".
+  - The same item alerts only once a minute, so a roll you win and then loot does not alert twice.
+
 ## 1.6.7 (minor)
 
 - **Gold per hour has moved into its own addon: Nibbelz Instance Farm**, together with the new instance tracker. Nibbelz Loot keeps the loot rolls, roll history, player stats, fair share, Undermine Reals and loot icons.

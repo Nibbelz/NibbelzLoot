@@ -835,6 +835,8 @@ local function OnDrop(encounterID, lootListID, quiet)
     if isNew and not quiet and not rec.done and (DB.opts.liveStay or 5) > 0 and ns.Live then
         ns.Live:Open()
     end
+    -- Something valuable in the roll: the value alert (ValueAlert.lua).
+    if isNew and not quiet and ns.ValueAlert then ns.ValueAlert:OnRollDrop(link) end
     ns.Notify()
 end
 
