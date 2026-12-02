@@ -1,9 +1,9 @@
 ## Interface: 16001, 120100, 120105, 120000, 120001, 120005, 120007
 ## Title: |cff0cd29fNibbelz|r Loot
-## Notes: Live Need/Greed/Pass overview for every group roll, roll history by day and dungeon, gold and AH value won, player stats, fair share, gold per hour and loot reminders. /nl, /rolls
-## Notes-deDE: Live-Übersicht über Bedarf/Gier/Passen bei jedem Gruppenwurf, Wurf-Historie nach Tag und Dungeon, gewonnenes Gold und AH-Wert, Spielerstatistik, Fair Share, Gold pro Stunde und Loot-Erinnerungen. /nl, /rolls
+## Notes: Live Need/Greed/Pass overview for every group roll, roll history by day and dungeon, gold and AH value won, player stats, fair share and loot reminders. /nl, /rolls
+## Notes-deDE: Live-Übersicht über Bedarf/Gier/Passen bei jedem Gruppenwurf, Wurf-Historie nach Tag und Dungeon, gewonnenes Gold und AH-Wert, Spielerstatistik, Fair Share und Loot-Erinnerungen. /nl, /rolls
 ## Author: Nibbelz
-## Version: 1.6.6
+## Version: 1.6.7
 ## Category: Loot
 ## Category-deDE: Beute
 ## X-License: All Rights Reserved
@@ -26,7 +26,6 @@ Loot.lua
 Share.lua
 QuestMobs.lua
 Reals.lua
-Farm.lua
 Conflicts.lua
 Minimap.lua
 Options.lua

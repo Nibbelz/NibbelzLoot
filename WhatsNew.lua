@@ -14,6 +14,13 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.7",
+        en = {
+            "Gold per hour has moved into its own addon, Nibbelz Instance Farm (with a new instance tracker). Install it to keep using it: on its first start it takes over your farm sessions and settings.",
+        },
+        de = {
+            "Gold pro Stunde ist in ein eigenes Addon umgezogen: Nibbelz Instance Farm (mit neuem Instanz-Tracker). Installier es, um es weiter zu nutzen: beim ersten Start übernimmt es deine Farm-Sessions und Einstellungen.",
+        } },
     { "1.6.6",
         en = {
             "The loot battle is removed. Alt-click on the minimap button now opens the Undermine Reals window.",

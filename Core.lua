@@ -443,7 +443,6 @@ local function ParseCoins(msg)
     end
     return found and total or nil
 end
-ns.ParseCoins = ParseCoins   -- the gold per hour counter (Farm.lua) reads coins too
 
 function ns.AddMoney(copper)
     if not DB or not copper or copper <= 0 or not ctx.inst then return end   -- dungeons only
@@ -1369,10 +1368,6 @@ SlashCmdList.NIBBELZLOOTSHARE = function() ns.Share:Toggle() end
 SLASH_NIBBELZLOOTHISTORY1 = "/rollhistory"
 SlashCmdList.NIBBELZLOOTHISTORY = function() ns.History:Toggle() end
 
-SLASH_NIBBELZLOOTFARM1 = "/goldhour"
-SLASH_NIBBELZLOOTFARM2 = "/gph"
-SlashCmdList.NIBBELZLOOTFARM = function() ns.Farm:Toggle() end
-
 SLASH_NIBBELZLOOTREALS1 = "/reals"
 SlashCmdList.NIBBELZLOOTREALS = function(msg)
     msg = (msg or ""):lower()
@@ -1385,13 +1380,29 @@ SlashCmdList.NIBBELZLOOTREALS = function(msg)
     end
 end
 
+-- Nibbelz Instance Farm (gold per hour and the instance tracker, once part of this
+-- addon): its namespace when it is loaded, else nil.
+function ns.InstanceFarm()
+    local nif = _G.NibbelzInstanceFarm
+    if type(nif) == "table" and nif.db and nif.Farm and nif.Instances then return nif end
+end
+
+-- Installed and switched on (asked before it has loaded, e.g. while building the options).
+function ns.HasInstanceFarm()
+    if ns.InstanceFarm() then return true end
+    local api = C_AddOns and C_AddOns.IsAddOnLoadable or _G.IsAddOnLoadable
+    if not api then return false end
+    local ok, loadable = pcall(api, "NibbelzInstanceFarm")
+    return ok and loadable and true or false
+end
+
 function NibbelzLoot_OnAddonCompartmentClick(_, button)
     if IsControlKeyDown() then
         ns.GroupStats:Toggle()
     elseif IsAltKeyDown() then
         ns.Reals:Toggle()     -- Alt-click: Undermine Reals
-    elseif button == "RightButton" and IsShiftKeyDown() then
-        ns.Farm:Toggle()      -- Shift + right-click: gold per hour
+    elseif button == "RightButton" and IsShiftKeyDown() and ns.InstanceFarm() then
+        ns.InstanceFarm().Farm:Toggle()   -- Shift + right-click: gold per hour (Nibbelz Instance Farm)
     elseif button == "RightButton" then
         ns.Live:Toggle()
     elseif IsShiftKeyDown() then

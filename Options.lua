@@ -39,8 +39,6 @@ local function Apply()
     controls.realIconTime:SetValue(o.realIconTime or 61)
     -- Simple on / off switches (on unless switched off): minimap tooltip, gold per hour.
     for _, f in ipairs(controls.flags or {}) do f.box:SetChecked(o[f.key] ~= false) end
-    if controls.farmAuto then controls.farmAuto:SetChecked(o.farmAutoStart == true) end
-    if controls.farmValue then controls.farmValue:Update() end
     if controls.conflicts and ns.Conflicts then controls.conflicts:SetText(ns.Conflicts:Text()) end
     if controls.titleSurname then controls.titleSurname:SetChecked(o.titleSurname == true) end
 end
@@ -256,9 +254,13 @@ local function Build()
         controls.flags[#controls.flags + 1] = { box = cb, key = key }
         return cb
     end
-    Row({ FlagBox(L["This run"], "tipRun"), FlagBox(L["Gold per hour"], "tipFarm") })
-    Row({ FlagBox(L["Gold won (today)"], "tipToday"), FlagBox(L["Undermine Reals today"], "tipReals") })
-    Row({ FlagBox(L["Gold won (total)"], "tipTotal"), FlagBox(L["Mouse shortcuts"], "tipKeys") })
+    Row({ FlagBox(L["This run"], "tipRun"), FlagBox(L["Gold won (today)"], "tipToday") })
+    Row({ FlagBox(L["Gold won (total)"], "tipTotal"), FlagBox(L["Undermine Reals today"], "tipReals") })
+    Row({ FlagBox(L["Mouse shortcuts"], "tipKeys") }, 2)
+    -- Gold per hour and the instance limit come from Nibbelz Instance Farm, when installed.
+    if ns.HasInstanceFarm() then
+        Row({ FlagBox(L["Gold per hour"], "tipFarm"), FlagBox(L["Instances this hour"], "tipInst") })
+    end
     EndSection()
 
     -- Loot roll window
@@ -272,7 +274,6 @@ local function Build()
             ns.GroupStats:ApplyScale()
             ns.Share:ApplyScale()
             ns.Reals:ApplyScale()
-            ns.Farm:ApplyScale()
         end)
     Full(controls.scale, 44)
     -- 0 = never opens by itself, 1-60 s after the last roll, STAY_OPEN = stays open.
@@ -306,59 +307,6 @@ local function Build()
         Btn(L["Fair share"], function() ns.Share:Toggle() end) })
     Row({ Btn(L["Player stats"], function() ns.GroupStats:Toggle() end),
         Btn(L["Undermine Reals"], function() ns.Reals:Toggle() end) })
-    Row({ Btn(L["Gold per hour"], function() ns.Farm:Toggle() end) }, 2)
-    EndSection()
-
-    -- On / off switches stored as opts[key] (on unless false), refreshed in Apply().
-    controls.flags = controls.flags or {}
-    local function Flag(label, key, onChange)
-        local cb = St.Checkbox(body, label, function(on)
-            ns.db.opts[key] = on
-            if onChange then onChange(on) end
-        end)
-        Full(cb, 26)
-        controls.flags[#controls.flags + 1] = { box = cb, key = key }
-        return cb
-    end
-    local function RefreshFarm() if ns.Farm then ns.Farm:Refresh(true) end end
-
-    -- Gold per hour: what the window shows, what "per hour" counts, auto start.
-    Section("farm", L["GOLD PER HOUR"])
-    local BASIS = { { "best", "Best value" }, { "vendor", "Vendor value" }, { "ah", "AH value" }, { "de", "Disenchant value" } }
-    controls.farmValue = St.Dropdown(body, COL_W * 2 + 8, 22, function()
-        local cur = ns.db.opts.farmValue or "best"
-        for _, b in ipairs(BASIS) do if b[1] == cur then return L["Per hour counts: "] .. L[b[2]] end end
-        return L["Per hour counts: "] .. L["Best value"]
-    end, function()
-        local items = {}
-        for _, b in ipairs(BASIS) do
-            local key = b[1]
-            items[#items + 1] = { L[b[2]], function()
-                ns.db.opts.farmValue = key
-                controls.farmValue:Update()
-                RefreshFarm()
-            end, nil, (ns.db.opts.farmValue or "best") == key }
-        end
-        return items
-    end)
-    Full(controls.farmValue, 28)
-    Note(L["Coins always count. \"Best value\" takes the highest of vendor, AH and disenchant value for each item."], 34)
-    Flag(L["Show money looted"], "farmShowMoney", RefreshFarm)
-    Flag(L["Show vendor value"], "farmShowVendor", RefreshFarm)
-    Flag(L["Show AH value"], "farmShowAH", RefreshFarm)
-    Flag(L["Show disenchant value"], "farmShowDE", RefreshFarm)
-    Flag(L["Show the most valuable item"], "farmShowBest", RefreshFarm)
-    Flag(L["Show the number of items looted"], "farmShowCount", RefreshFarm)
-    controls.farmAuto = St.Checkbox(body, L["Start a session by itself when you loot"], function(on)
-        ns.db.opts.farmAutoStart = on
-    end)
-    Full(controls.farmAuto, 26)
-    local clearFarm = Btn(L["Delete farm history"], function()
-        St.Confirm(L["Delete all farm sessions? This cannot be undone."], function() ns.Farm:ClearHistory() end)
-    end)
-    clearFarm.danger = true
-    if clearFarm.Paint then clearFarm:Paint() end
-    Row({ Btn(L["Gold per hour"], function() ns.Farm:Toggle() end), clearFarm })
     EndSection()
 
     -- Loot icons: quest items to loot (tooltip line, icon after the kill) and the

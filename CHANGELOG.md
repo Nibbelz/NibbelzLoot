@@ -1,5 +1,12 @@
 # Nibbelz Loot
 
+## 1.6.7 (minor)
+
+- **Gold per hour has moved into its own addon: Nibbelz Instance Farm**, together with the new instance tracker. Nibbelz Loot keeps the loot rolls, roll history, player stats, fair share, Undermine Reals and loot icons.
+  - Install Nibbelz Instance Farm to keep using gold per hour. On its first start it takes over your farm sessions, the history and their settings from Nibbelz Loot (window positions too).
+  - `/goldhour`, `/gph`, the Gold per hour button and its options category are gone from Nibbelz Loot; they live in Nibbelz Instance Farm now (`/nif` for its options).
+  - With Nibbelz Instance Farm installed, the minimap button still shows the farm session and the instance limit in its tooltip, and Shift + right-click still opens gold per hour. Without it, those lines and switches are hidden.
+
 ## 1.6.6 (minor)
 
 - The **loot battle** is removed (window, battle history, options, `/lootbattle`, `/rolls battle`). Saved battles stay in your saved data, they are just not shown any more.

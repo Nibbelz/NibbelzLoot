@@ -13,7 +13,7 @@ English and German.
 - **Quest loot reminder**: enemies that drop an item your quest still needs are marked in their tooltip; after the kill the item's icon pops up on screen (movable, size and time adjustable, can be switched off). Separate switches for dungeons and outdoors.
 - **Undermine Reals**: which bosses from Sunken Temple / Blackrock Depths on already gave you today's Tarnished Undermine Reals, your total and the time until reset. Searchable, per character.
 - **Fair share**: who has to trade whom how much so everyone ends up with the same gold. Only counts in dungeons, early leavers only share until they leave.
-- **Gold per hour**: a small window for farming sessions: your loot and coins with vendor, AH and disenchant value, the most valuable item, gold per hour and a history of sessions.
+- **Gold per hour and instance tracker**: moved into the separate addon **Nibbelz Instance Farm** (since 1.6.7). With it installed, the minimap tooltip shows the farm session and the instance limit, and Shift + right-click opens gold per hour.
 - **AH prices** from TradeSkillMaster, Auctionator, Auctioneer or NaowhForever.
 - Sound on a rolled 100, hides Blizzard's roll spam in chat, six window styles, minimap button.
 
@@ -25,7 +25,6 @@ English and German.
 | `/rollhistory` | Roll history |
 | `/rolls players` | Player stats |
 | `/fairshare` | Fair share |
-| `/goldhour` or `/gph` | Gold per hour |
 | `/reals` | Undermine Reals |
 | `/rolls news` | What's new |
 
