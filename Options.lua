@@ -27,6 +27,8 @@ local function Apply()
     controls.scale:SetValue(math.floor((o.scale or 1) * 100 + 0.5))
     controls.minimap:SetChecked(not o.minimapHide)
     controls.style:Update()
+    controls.corners:Update()
+    controls.header:Update()
     controls.ahSource:Update()
     controls.questDungeon:SetChecked(o.questLootDungeon)
     controls.questWorld:SetChecked(o.questLootWorld)
@@ -37,7 +39,7 @@ local function Apply()
     controls.realIcon:SetChecked(o.realIcon ~= false)
     controls.realIconScale:SetValue(math.floor((o.realIconScale or 1) * 100 + 0.5))
     controls.realIconTime:SetValue(o.realIconTime or 61)
-    -- Simple on / off switches (on unless switched off): minimap tooltip, gold per hour.
+    -- Simple on / off switches (on unless switched off): minimap tooltip.
     for _, f in ipairs(controls.flags or {}) do f.box:SetChecked(o[f.key] ~= false) end
     if controls.conflicts and ns.Conflicts then controls.conflicts:SetText(ns.Conflicts:Text()) end
     if controls.titleSurname then controls.titleSurname:SetChecked(o.titleSurname == true) end
@@ -60,7 +62,7 @@ local function Build()
     logo:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     frame.title:ClearAllPoints()
     frame.title:SetPoint("LEFT", logo, "RIGHT", 6, 0)
-    frame.title:SetText("|cffffd100Nibbelz|r Loot  |cff9a9a9a" .. L["Options"] .. "|r")
+    frame.title:SetText(St.BrandTitle(L["Options"]))
     -- The addon version, top right (left of the close button).
     local getMeta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
     local version = getMeta and getMeta(ADDON_NAME, "Version")
@@ -68,7 +70,8 @@ local function Build()
         local v = St.Text(frame.bar, 10, "RIGHT")
         v:SetPoint("RIGHT", -34, 0)
         v:SetText("v" .. version)
-        v:SetTextColor(1, 1, 1, 0.45)
+        v:SetTextColor(St.OnBar(0.45))
+        if St.filled then v:SetShadowOffset(0, 0) end
     end
 
     -- Everything below the title bar scrolls; a thin bar on the right shows where.
@@ -204,26 +207,69 @@ local function Build()
     end)
     -- A new style needs a UI reload.
     local function StyleLabel(key)
-        for _, t in ipairs(St.THEMES) do
-            if t.key == key then return L[t.label] end
-        end
-        return L[St.THEMES[1].label]
+        local t = St.THEME_BY_KEY[key] or St.THEME_BY_KEY.nibbelz
+        return L[t.label]
     end
+    local function Reload()
+        St.ReloadPrompt(L["The new window style is used after a UI reload. Reload now?"])
+    end
+    -- The six new colour sets first, then the Nibbelz style and Classic, then the older ones.
     controls.style = St.Dropdown(body, COL_W, 22, function()
         return L["Style: "] .. StyleLabel(ns.db.opts.theme)
     end, function()
         local items = {}
         for _, t in ipairs(St.THEMES) do
             local key = t.key
-            items[#items + 1] = { L[t.label], function()
+            local text = L[t.label]
+            if t.old then text = "|cff9a9a9a" .. text .. "|r" end
+            items[#items + 1] = { text, function()
                 if ns.db.opts.theme == key then return end
                 ns.db.opts.theme = key
                 controls.style:Update()
-                St.ReloadPrompt(L["The new window style is used after a UI reload. Reload now?"])
+                controls.corners:Update()
+                controls.header:Update()
+                Reload()
             end, nil, key == ns.db.opts.theme }
         end
         return items
     end)
+    -- Corners and title bar of the six new styles (greyed for the others).
+    local function IsNew()
+        local t = St.THEME_BY_KEY[ns.db.opts.theme]
+        return t and t.new
+    end
+    local function Choice(list, key, default)
+        for _, c in ipairs(list) do
+            if c.key == key then return c end
+        end
+        return list[default]
+    end
+    local function OptionMenu(prefix, list, optKey)
+        local dd
+        dd = St.Dropdown(body, COL_W, 22, function()
+            local text = L[prefix] .. L[Choice(list, ns.db.opts[optKey], 1).label]
+            if not IsNew() then text = "|cff777777" .. text .. "|r" end
+            return text
+        end, function()
+            local items = {}
+            for _, c in ipairs(list) do
+                local key = c.key
+                items[#items + 1] = { L[c.label], function()
+                    if Choice(list, ns.db.opts[optKey], 1).key == key then return end
+                    ns.db.opts[optKey] = key
+                    dd:Update()
+                    if IsNew() then Reload() end
+                end, nil, key == Choice(list, ns.db.opts[optKey], 1).key }
+            end
+            if not IsNew() then
+                items[#items + 1] = { "|cff777777" .. L["Only for the six new styles"] .. "|r", function() end }
+            end
+            return items
+        end)
+        return dd
+    end
+    controls.corners = OptionMenu("Corners: ", St.CORNERS, "corners")
+    controls.header = OptionMenu("Title bar: ", St.HEADERS, "header")
     -- Gold per dungeon in chat: all of them with the total, or one dungeon on its own.
     local goldMenu = St.Dropdown(body, COL_W, 22, function() return L["Gold per dungeon in chat"] end, function()
         local items = { { L["All dungeons + total"], function() ns.PrintGold() end } }
@@ -236,6 +282,7 @@ local function Build()
         return items
     end)
     Row({ goldMenu, controls.style })
+    Row({ controls.corners, controls.header })
     -- AH prices on their own row, with their note right below.
     Row({ controls.ahSource }, 2)
     Note(L["AH prices are taken when an item drops. Older items without a price look it up once."], 34)
@@ -260,9 +307,9 @@ local function Build()
     Row({ FlagBox(L["This run"], "tipRun"), FlagBox(L["Gold won (today)"], "tipToday") })
     Row({ FlagBox(L["Gold won (total)"], "tipTotal"), FlagBox(L["Undermine Reals today"], "tipReals") })
     Row({ FlagBox(L["Mouse shortcuts"], "tipKeys") }, 2)
-    -- Gold per hour and the instance limit come from Nibbelz Instance Farm, when installed.
+    -- The instance limit comes from Nibbelz Instance Farm, when installed.
     if ns.HasInstanceFarm() then
-        Row({ FlagBox(L["Gold per hour"], "tipFarm"), FlagBox(L["Instances this hour"], "tipInst") })
+        Row({ FlagBox(L["Instances this hour"], "tipInst") }, 2)
     end
     EndSection()
 

@@ -320,7 +320,8 @@ function Live:Render(full)
     if #list == 0 then
         countText:SetText("")
     else
-        countText:SetText("|cffbbbbbb" .. (#list == 1 and L["1 item"] or format(L["%d items"], #list)) .. "|r")
+        local n = #list == 1 and L["1 item"] or format(L["%d items"], #list)
+        countText:SetText(St.filled and n or ("|cffbbbbbb" .. n .. "|r"))
     end
 
     local y, firstThree = 0, 0
@@ -423,6 +424,7 @@ function Live:Init()
         function() ns.Options:Toggle() end)
     gear:SetPoint("RIGHT", hist, "LEFT", -6, 0)
     countText = St.Text(frame.bar, 11, "RIGHT")
+    if St.filled then countText:SetTextColor(St.OnBar(0.6)); countText:SetShadowOffset(0, 0) end
     countText:SetPoint("RIGHT", gear, "LEFT", -8, 0)
 
     -- Scrolling area for the item cards.

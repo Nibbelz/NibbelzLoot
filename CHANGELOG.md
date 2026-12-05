@@ -1,5 +1,17 @@
 # Nibbelz Loot
 
+## 1.6.9 (minor)
+
+- New: **six new window styles** in the new Nibbelz design: Turquoise, Midnight, Frost, Arcane, Graphite and Gold. Neutral dark panels, white text, the accent colour only on edges, lines and the main button.
+  - Rounded windows, buttons, switches and roll pills, with a soft shadow around windows.
+  - Two new choices under Options > General, next to Style (they only apply to the six new styles and need a UI reload):
+    - **Corners**: Round, Soft or Square.
+    - **Title bar**: Line (dark bar with a thin accent line) or Filled (bar in the accent colour with dark text).
+  - The main or selected button is filled with the accent colour.
+  - Window titles and labels that are too long now shrink or end with "..." instead of running under the buttons.
+- The style list is sorted: the six new styles first, then "Nibbelz style" (the old "Nibbelz", still the default) and Classic, then the older styles (EllesmereUI, Naowh, Naowh Midnight, Dark) in grey. The old "Midnight" is now called "Naowh Midnight", so it is not mixed up with the new one.
+- Gold per hour is no longer reachable from Nibbelz Loot: Shift + right-click on the minimap button (and the addon compartment) no longer opens it, and the minimap tooltip has no gold per hour lines or switch any more. Use `/gph` or Nibbelz Instance Farm's own compartment entry. The "Instances this hour" tooltip line stays.
+
 ## 1.6.8 (minor)
 
 - New: **Value alert**. When something valuable drops in a group roll or you loot it yourself (alone too), a sound plays and a small banner shows the item and its value for 5 seconds. Hover to keep it and see the tooltip, Shift-click to link it, drag to move it.

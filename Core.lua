@@ -247,6 +247,8 @@ local DEFAULTS = {
     hideRollChat = true,     -- hide the game's roll lines in chat (Loot.lua)
     autoClose = true,        -- close the roll window once every roll is done
     theme = "nibbelz",       -- window style (Style.lua), applied at load
+    corners = "round",       -- new styles: round / soft / square corners
+    header = "line",         -- new styles: title bar with a line or filled
     questLootDungeon = true, -- mark enemies you must loot for a quest, in dungeons (QuestMobs.lua)
     questLootWorld = true,   -- ... and outdoors
     questIcon = false,       -- after killing one: the quest item's icon on screen (off on a new install)
@@ -1403,8 +1405,6 @@ function NibbelzLoot_OnAddonCompartmentClick(_, button)
         ns.GroupStats:Toggle()
     elseif IsAltKeyDown() then
         ns.Reals:Toggle()     -- Alt-click: Undermine Reals
-    elseif button == "RightButton" and IsShiftKeyDown() and ns.InstanceFarm() then
-        ns.InstanceFarm().Farm:Toggle()   -- Shift + right-click: gold per hour (Nibbelz Instance Farm)
     elseif button == "RightButton" then
         ns.Live:Toggle()
     elseif IsShiftKeyDown() then
@@ -1443,7 +1443,7 @@ events:SetScript("OnEvent", function(_, event, a1, a2)
     if event == "ADDON_LOADED" then
         if a1 ~= ADDON then return end
         InitDB()
-        ns.St.ApplyTheme(DB.opts.theme)   -- before any window is built
+        ns.St.ApplyTheme(DB.opts.theme, DB.opts.corners, DB.opts.header)   -- before any window is built
         if ns.Live then ns.Live:Init() end
         if ns.History then ns.History:Init() end
         if ns.GroupStats then ns.GroupStats:Init() end

@@ -14,6 +14,15 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.9",
+        en = {
+            "Six new window styles (Turquoise, Midnight, Frost, Arcane, Graphite, Gold) with round, soft or square corners and a lined or filled title bar: Options > General.",
+            "Gold per hour is no longer opened from Nibbelz Loot (Shift + right-click, tooltip). Use /gph from Nibbelz Instance Farm.",
+        },
+        de = {
+            "Sechs neue Fenster-Stile (Türkis, Midnight, Frost, Arkan, Graphit, Gold) mit runden, weichen oder eckigen Ecken und einer Kopfleiste mit Linie oder farbig: Optionen > Allgemein.",
+            "Gold pro Stunde wird nicht mehr aus Nibbelz Loot geöffnet (Shift + Rechtsklick, Tooltip). Nutze /gph aus Nibbelz Instance Farm.",
+        } },
     { "1.6.8",
         en = {
             "New: value alert. A sound and a small banner when something valuable drops or you loot it (AH value above a threshold, or epic). Set it up in Options > Value alert.",
@@ -240,7 +249,7 @@ function WN:Show(all)
     content:SetHeight(text:GetStringHeight() + 6)
     scroll:SetVerticalScroll(0)
     frame.off:SetChecked(ns.db.opts.whatsNewOff == true)
-    frame.title:SetText("|cffffd100Nibbelz|r Loot  |cff9a9a9a" .. format(L["What's new in v%s"], Current()) .. "|r")
+    frame.title:SetText(St.BrandTitle(format(L["What's new in v%s"], Current())))
     frame:Show()
     frame:Raise()
 end

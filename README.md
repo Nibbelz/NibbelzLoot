@@ -16,7 +16,7 @@ English and German.
 - **Gold per hour and instance tracker**: moved into the separate addon **Nibbelz Instance Farm** (since 1.6.7). With it installed, the minimap tooltip shows the farm session and the instance limit, and Shift + right-click opens gold per hour.
 - **Value alert**: a sound and a small banner when something valuable drops in a group roll or you loot it (AH value above a threshold you set, or epic).
 - **AH prices** from TradeSkillMaster, Auctionator, Auctioneer or NaowhForever.
-- Sound on a rolled 100, hides Blizzard's roll spam in chat, six window styles, minimap button.
+- Sound on a rolled 100, hides Blizzard's roll spam in chat, twelve window styles (six new rounded ones with a choice of corners and title bar), minimap button.
 
 ## Commands
 | Command | What it does |

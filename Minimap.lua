@@ -120,16 +120,8 @@ function ns.FillTooltip(tip)
             tip:AddDoubleLine(L["Gold won"] .. " (" .. L["Total"] .. ")", Value(allGold, allAH), 1, 1, 1, 1, 1, 1)
         end
     end
-    -- Gold per hour and the instance limit: from Nibbelz Instance Farm, when loaded.
+    -- Instance limit (Nibbelz Instance Farm, when loaded): dungeons this hour and the wait when full.
     local nif = ns.InstanceFarm()
-    if db and nif and TipOn("tipFarm") and nif.Farm:Enabled() then
-        local lines = nif.Farm:TooltipLines()
-        if #lines > 0 then
-            tip:AddLine(" ")
-            for _, l in ipairs(lines) do tip:AddDoubleLine(l[1], l[2], 1, 1, 1, 1, 1, 1) end
-        end
-    end
-    -- Instance limit: dungeons this hour (5 per hour) and the wait when it is full.
     if db and nif and TipOn("tipInst") and nif.Instances:Enabled() then
         tip:AddDoubleLine(L["Instances"], nif.Instances:LockoutText(), 1, 1, 1, 1, 1, 1)
     end
@@ -147,7 +139,7 @@ function ns.FillTooltip(tip)
             { L["Left-click: options"], L["Shift + left-click: roll history"] },
             { L["Right-click: loot roll window"], L["Ctrl-click: player stats"] },
             { L["Alt-click: Undermine Reals"], L["Middle-click: fair share"] },
-            { L["Drag: move the button"], nif and L["Shift + right-click: gold per hour"] or "" },
+            { L["Drag: move the button"], "" },
         }
         for _, k in ipairs(keys) do tip:AddDoubleLine(k[1], k[2], 0.8, 0.8, 0.8, 0.8, 0.8, 0.8) end
     end
@@ -189,8 +181,6 @@ local function Build()
             ns.Reals:Toggle()     -- Alt-click: Undermine Reals
         elseif which == "MiddleButton" then
             ns.Share:Toggle()
-        elseif which == "RightButton" and IsShiftKeyDown() and ns.InstanceFarm() then
-            ns.InstanceFarm().Farm:Toggle()   -- Shift + right-click: gold per hour (Nibbelz Instance Farm)
         elseif which == "RightButton" then
             ns.Live:Toggle()
         elseif IsShiftKeyDown() then

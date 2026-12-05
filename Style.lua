@@ -1,48 +1,87 @@
 -- Style.lua: the window styles and the widgets every window is built from.
 --
 -- Styles (chosen in the options, applied at the next UI reload):
+--   turquoise, nbzmidnight, frost, arcane, graphite, gold
+--              the new Nibbelz design: neutral panels, white text, the accent on
+--              edges, tints and the filled main button; corners round / soft / square
+--              (opts.corners) and a title bar with a line or filled (opts.header)
+--   nibbelz    the Nibbelz style: flat and square, darkened title bar, turquoise line
+--   classic    Blizzard: dialog frame, gold titles, the red panel buttons
 --   ellesmere  EllesmereUI: warm near-black panels, 1px white-alpha lines, its accent colour
---   classic    Blizzard: tooltip-style frame, gold titles, the red panel buttons
 --   naowh      NaowhForever: graphite panels, blue accent
 --   midnight   NaowhForever's midnight: deep blue panels, soft blue accent
 --   dark       ElvUI-like: flat black, black 1px borders, outlined font, class colour accent
-local _, ns = ...
+local ADDON, ns = ...
 local St = {}
 ns.St = St
 
 local floor, max, min, format = math.floor, math.max, math.min, string.format
 
+local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\media\\"
+local CORNER, RING, SHADOW = MEDIA .. "corner", MEDIA .. "ring", MEDIA .. "shadow"
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+
+-- The six colour sets of the new design (see _design/nibbelz-design.html).
+local function New(key, label, panel, inset, bar, acc, acc2, line)
+    return { key = key, label = label, new = true, titleBar = true, closeX = true,
+        button = "filled", check = "toggle", font = "expressway",
+        panel = { panel[1], panel[2], panel[3], 0.97 }, inset = { inset[1], inset[2], inset[3], 0.9 },
+        btn = { 1, 1, 1, 0.06 }, bar = bar, line = { line[1], line[2], line[3] }, lineMul = line[4] * 10,
+        accent = acc, accentText = acc2, section = { acc2[1], acc2[2], acc2[3], 1 } }
+end
+
 St.THEMES = {
+    New("turquoise", "Turquoise", { 0.071, 0.071, 0.071 }, { 0.110, 0.110, 0.110 }, { 0.039, 0.039, 0.039 },
+        { 0.047, 0.824, 0.624 }, { 0.047, 0.824, 0.624 }, { 1, 1, 1, 0.14 }),
+    New("nbzmidnight", "Midnight", { 0.043, 0.063, 0.125 }, { 0.078, 0.110, 0.196 }, { 0.024, 0.039, 0.078 },
+        { 0.310, 0.553, 1 }, { 0.553, 0.706, 1 }, { 0.749, 0.820, 1, 0.16 }),
+    New("frost", "Frost", { 0.055, 0.075, 0.086 }, { 0.090, 0.125, 0.149 }, { 0.031, 0.043, 0.051 },
+        { 0.373, 0.831, 1 }, { 0.561, 0.890, 1 }, { 0.702, 0.902, 1, 0.15 }),
+    New("arcane", "Arcane", { 0.071, 0.059, 0.094 }, { 0.110, 0.090, 0.149 }, { 0.039, 0.031, 0.055 },
+        { 0.690, 0.486, 1 }, { 0.788, 0.643, 1 }, { 0.851, 0.749, 1, 0.15 }),
+    New("graphite", "Graphite", { 0.094, 0.094, 0.102 }, { 0.137, 0.137, 0.149 }, { 0.059, 0.059, 0.063 },
+        { 0.902, 0.902, 0.902 }, { 1, 1, 1 }, { 1, 1, 1, 0.16 }),
+    New("gold", "Gold", { 0.071, 0.067, 0.063 }, { 0.114, 0.106, 0.094 }, { 0.039, 0.035, 0.031 },
+        { 0.910, 0.722, 0.290 }, { 0.949, 0.800, 0.451 }, { 1, 0.949, 0.851, 0.15 }),
     -- The look of Nibbelz Debuff Gradiant: neutral #111 panels, a darkened title bar
     -- with a thin turquoise line, "NIBBELZ" + title, flat buttons with a turquoise
     -- hover edge, switches instead of boxes, Expressway font.
-    { key = "nibbelz", label = "Nibbelz", titleBar = true, closeX = true, button = "flat", check = "toggle",
+    { key = "nibbelz", label = "Nibbelz style", titleBar = true, closeX = true, button = "flat", check = "toggle",
       panel = { 0.067, 0.067, 0.067, 0.97 }, inset = { 0, 0, 0, 0.3 }, btn = { 1, 1, 1, 0.06 },
       line = { 1, 1, 1 }, lineMul = 1, accent = { 0.047, 0.824, 0.624 }, font = "expressway",
       section = { 0.047, 0.824, 0.624, 1 } },
-    { key = "ellesmere", label = "EllesmereUI",
-      panel = { 0.069, 0.058, 0.047, 0.97 }, inset = { 0.103, 0.095, 0.088, 0.55 }, btn = { 0.089, 0.080, 0.072, 0.60 },
-      line = { 1, 1, 1 }, lineMul = 1, accent = "eui", font = "eui" },
     -- The WoW Forever UI: the game menu's dialog frame (dark, metal corners), the red
     -- buttons with gold text, gold headers with a bronze line, Blizzard check boxes.
     { key = "classic", label = "Classic", frame = "blizzard", button = "blizzard", check = "blizzard",
       panel = { 0.03, 0.025, 0.02, 0.94 }, inset = { 0, 0, 0, 0.4 }, btn = { 0.2, 0.04, 0.02, 0.9 },
       line = { 0.72, 0.56, 0.3 }, lineMul = 3, accent = { 1, 0.82, 0 }, title = { 1, 0.82, 0 },
       section = { 1, 0.82, 0, 1 } },
-    { key = "naowh", label = "Naowh",
+    -- Older styles, still selectable.
+    { key = "ellesmere", label = "EllesmereUI", old = true,
+      panel = { 0.069, 0.058, 0.047, 0.97 }, inset = { 0.103, 0.095, 0.088, 0.55 }, btn = { 0.089, 0.080, 0.072, 0.60 },
+      line = { 1, 1, 1 }, lineMul = 1, accent = "eui", font = "eui" },
+    { key = "naowh", label = "Naowh", old = true,
       panel = { 0.098, 0.106, 0.114, 0.97 }, inset = { 0.118, 0.125, 0.133, 0.9 }, btn = { 0.15, 0.16, 0.17, 0.9 },
       line = { 1, 1, 1 }, lineMul = 0.9, accent = { 0, 0.569, 0.929 } },
-    { key = "midnight", label = "Midnight",
+    { key = "midnight", label = "Naowh Midnight", old = true,
       panel = { 0.043, 0.063, 0.125, 0.97 }, inset = { 0.082, 0.11, 0.188, 0.9 }, btn = { 0.1, 0.13, 0.22, 0.9 },
       line = { 0.6, 0.7, 1 }, lineMul = 1.2, accent = { 0.357, 0.549, 1 } },
-    { key = "dark", label = "Dark",
+    { key = "dark", label = "Dark", old = true,
       panel = { 0.04, 0.04, 0.04, 0.93 }, inset = { 0.08, 0.08, 0.08, 0.85 }, btn = { 0.1, 0.1, 0.1, 0.95 },
       line = { 0, 0, 0 }, lineMul = 10, accent = "class", outline = "OUTLINE" },
 }
 local THEME_BY_KEY = {}
 for _, t in ipairs(St.THEMES) do THEME_BY_KEY[t.key] = t end
+St.THEME_BY_KEY = THEME_BY_KEY
 
-local theme = St.THEMES[1]
+-- Corner shapes and title bars of the new design (opts.corners, opts.header).
+St.CORNERS = { { key = "round", label = "Round", k = 1 }, { key = "soft", label = "Soft", k = 0.5 }, { key = "square", label = "Square", k = 0 } }
+St.HEADERS = { { key = "line", label = "Line" }, { key = "filled", label = "Filled" } }
+
+local theme = THEME_BY_KEY.nibbelz
+St.theme = theme
+St.radius = 0          -- corner factor: 1 round, 0.5 soft, 0 square (new styles only)
+St.filled = false      -- title bar filled with the accent (new styles only)
 St.PANEL, St.INSET, St.BTN = theme.panel, theme.inset, theme.btn
 St.BORDER_A = 0.10
 St.DIM = 0.53
@@ -70,10 +109,19 @@ function St.RefreshAccent()
     end
 end
 
-function St.ApplyTheme(key)
-    theme = THEME_BY_KEY[key] or St.THEMES[1]
+-- corners / header only count for the new styles (opts.corners, opts.header).
+function St.ApplyTheme(key, corners, header)
+    theme = THEME_BY_KEY[key] or THEME_BY_KEY.nibbelz
     St.theme = theme
     St.PANEL, St.INSET, St.BTN = theme.panel, theme.inset, theme.btn
+    St.radius, St.filled = 0, false
+    if theme.new then
+        St.radius = 1
+        for _, c in ipairs(St.CORNERS) do
+            if c.key == corners then St.radius = c.k end
+        end
+        St.filled = header == "filled"
+    end
     fontPath = STANDARD_TEXT_FONT
     if theme.font == "eui" then
         local eui = _G.EllesmereUI
@@ -95,6 +143,34 @@ end
 
 function St.Accent()
     return accent[1], accent[2], accent[3]
+end
+
+-- Accent for text (a lighter shade in some of the new styles, easier to read).
+function St.AccentText()
+    local c = theme.accentText or accent
+    return c[1], c[2], c[3]
+end
+
+function St.AccentTextHex()
+    local r, g, b = St.AccentText()
+    return format("|cff%02x%02x%02x", floor(r * 255 + 0.5), floor(g * 255 + 0.5), floor(b * 255 + 0.5))
+end
+
+-- Near-black text on the accent (filled buttons, filled title bar).
+St.DARK = { 0.04, 0.04, 0.05 }
+
+-- Text colour for things on the title bar: dark on a filled bar, else white.
+function St.OnBar(a)
+    if St.filled then return St.DARK[1], St.DARK[2], St.DARK[3], min(1, (a or 1) + 0.3) end
+    return 1, 1, 1, a or 1
+end
+
+-- "Nibbelz <Addon>  <sub>" for the options / what's new title bars
+-- (the addon name from its folder: NibbelzInstanceFarm -> "Instance Farm").
+local BRAND = ADDON:gsub("^Nibbelz", ""):gsub("(%l)(%u)", "%1 %2")
+function St.BrandTitle(sub)
+    if St.filled then return "Nibbelz " .. BRAND .. "  " .. sub end
+    return "|cffffd100Nibbelz|r " .. BRAND .. "  |cff9a9a9a" .. sub .. "|r"
 end
 
 function St.FontPath()
@@ -121,6 +197,137 @@ local function Pixel(region, w, h)
         if w then region:SetWidth(w) end
         if h then region:SetHeight(h) end
     end
+end
+
+-------------------------------------------------------------------------------
+--  Rounded shapes (new styles). One white quarter-circle image (media\corner.tga)
+--  or quarter ring (ring.tga), flipped into the four corners by texcoords, plus
+--  white strips; all tinted with :SetColor(r, g, b, a). The radius is scaled by
+--  the corner option (St.radius); at 0 they are plain rectangles.
+-------------------------------------------------------------------------------
+local FLIP = { { "TOPLEFT", 0, 1, 0, 1 }, { "TOPRIGHT", 1, 0, 0, 1 }, { "BOTTOMLEFT", 0, 1, 1, 0 }, { "BOTTOMRIGHT", 1, 0, 1, 0 } }
+
+local function Shape(f, layer, sub)
+    local o = { tex = {} }
+    function o.T(file)
+        local t = f:CreateTexture(nil, layer, nil, sub)
+        t:SetTexture(file)
+        if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false); t:SetTexelSnappingBias(0) end
+        o.tex[#o.tex + 1] = t
+        return t
+    end
+    function o:SetColor(r, g, b, a)
+        for _, t in ipairs(self.tex) do t:SetVertexColor(r, g, b, a or 1) end
+    end
+    function o:SetShown(on)
+        for _, t in ipairs(self.tex) do t:SetShown(on) end
+    end
+    return o
+end
+
+-- A radius never more than half the frame's height or width (sizes are set first).
+local function Clamp(f, r)
+    local w, h = f:GetWidth(), f:GetHeight()
+    if h and h > 0 then r = min(r, floor(h / 2)) end
+    if w and w > 0 then r = min(r, floor(w / 2)) end
+    return r
+end
+
+-- Rounded fill over the whole frame. squareBottom: only the top corners round
+-- (a filled title bar).
+function St.RoundFill(f, r, layer, sub, squareBottom)
+    r = floor(r * St.radius + 0.5)
+    r = Clamp(f, r)
+    local o = Shape(f, layer or "BACKGROUND", sub or 0)
+    if r <= 0 then
+        o.T(WHITE):SetAllPoints()
+        return o
+    end
+    for _, c in ipairs(FLIP) do
+        local square = squareBottom and c[1]:find("BOTTOM")
+        local t = o.T(square and WHITE or CORNER)
+        t:SetSize(r, r)
+        t:SetPoint(c[1])
+        if not square then t:SetTexCoord(c[2], c[3], c[4], c[5]) end
+    end
+    local mid = o.T(WHITE); mid:SetPoint("TOPLEFT", r, 0); mid:SetPoint("BOTTOMRIGHT", -r, 0)
+    local l = o.T(WHITE); l:SetPoint("TOPLEFT", 0, -r); l:SetPoint("BOTTOMRIGHT", f, "BOTTOMLEFT", r, r)
+    local rt = o.T(WHITE); rt:SetPoint("TOPRIGHT", 0, -r); rt:SetPoint("BOTTOMLEFT", f, "BOTTOMRIGHT", -r, r)
+    return o
+end
+
+-- Rounded 1px edge around the whole frame.
+function St.RoundEdge(f, r)
+    r = floor(r * St.radius + 0.5)
+    r = Clamp(f, r)
+    local o = Shape(f, "BORDER", 7)
+    for _, c in ipairs(FLIP) do
+        if r > 0 then
+            local t = o.T(RING)
+            t:SetSize(r, r)
+            t:SetPoint(c[1])
+            t:SetTexCoord(c[2], c[3], c[4], c[5])
+        end
+    end
+    local top = o.T(WHITE); top:SetPoint("TOPLEFT", r, 0); top:SetPoint("TOPRIGHT", -r, 0); Pixel(top, nil, 1)
+    local bot = o.T(WHITE); bot:SetPoint("BOTTOMLEFT", r, 0); bot:SetPoint("BOTTOMRIGHT", -r, 0); Pixel(bot, nil, 1)
+    local lft = o.T(WHITE); lft:SetPoint("TOPLEFT", 0, -r); lft:SetPoint("BOTTOMLEFT", 0, r); Pixel(lft, 1, nil)
+    local rgt = o.T(WHITE); rgt:SetPoint("TOPRIGHT", 0, -r); rgt:SetPoint("BOTTOMRIGHT", 0, r); Pixel(rgt, 1, nil)
+    return o
+end
+
+-- Soft shadow around a frame (drawn outside it), so windows stand off bright spells.
+function St.Shadow(f, size, a)
+    local inset = 6
+    local o = Shape(f, "BACKGROUND", -8)
+    local c = {}
+    for i, fl in ipairs(FLIP) do
+        local t = o.T(SHADOW)
+        t:SetSize(size, size)
+        local sx = (fl[1]:find("LEFT") and 1 or -1) * inset
+        local sy = (fl[1]:find("TOP") and -1 or 1) * inset
+        local opposite = (fl[1]:find("TOP") and "BOTTOM" or "TOP") .. (fl[1]:find("LEFT") and "RIGHT" or "LEFT")
+        t:SetPoint(opposite, f, fl[1], sx, sy)
+        t:SetTexCoord(fl[2], fl[3], fl[4], fl[5])
+        c[i] = t
+    end
+    local e = 63 / 64
+    local top = o.T(SHADOW); top:SetPoint("TOPLEFT", c[1], "TOPRIGHT"); top:SetPoint("BOTTOMRIGHT", c[2], "BOTTOMLEFT"); top:SetTexCoord(e, 1, 0, 1)
+    local bot = o.T(SHADOW); bot:SetPoint("TOPLEFT", c[3], "TOPRIGHT"); bot:SetPoint("BOTTOMRIGHT", c[4], "BOTTOMLEFT"); bot:SetTexCoord(e, 1, 1, 0)
+    local lft = o.T(SHADOW); lft:SetPoint("TOPLEFT", c[1], "BOTTOMLEFT"); lft:SetPoint("BOTTOMRIGHT", c[3], "TOPRIGHT"); lft:SetTexCoord(0, 1, e, 1)
+    local rgt = o.T(SHADOW); rgt:SetPoint("TOPLEFT", c[2], "BOTTOMLEFT"); rgt:SetPoint("BOTTOMRIGHT", c[4], "TOPRIGHT"); rgt:SetTexCoord(1, 0, e, 1)
+    o:SetColor(0, 0, 0, a or 0.6)
+    return o
+end
+
+-- Horizontal gradient on a texture (old and new SetGradient).
+local function Grad(t, r, g, b, a1, a2)
+    t:SetTexture(WHITE)
+    t:SetVertexColor(1, 1, 1, 1)
+    if CreateColor and pcall(t.SetGradient, t, "HORIZONTAL", CreateColor(r, g, b, a1), CreateColor(r, g, b, a2)) then return end
+    if t.SetGradientAlpha then
+        t:SetGradientAlpha("HORIZONTAL", r, g, b, a1, r, g, b, a2)
+    else
+        t:SetColorTexture(r, g, b, a1)
+    end
+end
+
+-- A panel background for small frames (prompts, menus): rounded in the new
+-- styles, else a flat fill with a 1px border. Sets frame:SetBorderColor.
+function St.Panel(frame, a, edgeA)
+    local p = St.PANEL
+    if theme.new then
+        local fill = St.RoundFill(frame, 8)
+        fill:SetColor(p[1], p[2], p[3], a or p[4])
+        local edge = St.RoundEdge(frame, 8)
+        edge:SetColor(St.Line(0.1))
+        frame.SetBorderColor = function(_, r, g, b, al) edge:SetColor(r, g, b, al) end
+        return fill
+    end
+    local bg = St.Fill(frame, { p[1], p[2], p[3], a or p[4] })
+    bg:SetAllPoints()
+    St.Border(frame, edgeA or 0.25)
+    return bg
 end
 
 function St.Text(parent, size, justify, layer)
@@ -175,6 +382,8 @@ St.windows = {}
 function St.TitleText(title)
     local who = UnitName("player") or ""
     if ns.db and ns.db.opts.titleSurname then who = (ns.MyName and ns.MyName()) or who end
+    if St.filled then return who .. "  " .. title end   -- dark text on the accent bar
+    if theme.new then return who .. "  " .. St.AccentTextHex() .. title .. "|r" end
     if theme.titleBar then return who .. "  " .. St.AccentHex() .. title .. "|r" end
     if who ~= "" then return who .. "  |cffffffff" .. title .. "|r" end
     return title
@@ -229,6 +438,13 @@ function St.Window(name, w, h, title, posKey)
         })
         f:SetBackdropColor(St.PANEL[1], St.PANEL[2], St.PANEL[3], St.PANEL[4])
         f:SetBackdropBorderColor(0.8, 0.65, 0.3, 1)
+    elseif theme.new then
+        -- New design: rounded panel with a 1px edge in the style's line colour.
+        f.bg = St.RoundFill(f, 8)
+        f.bg:SetColor(St.PANEL[1], St.PANEL[2], St.PANEL[3], St.PANEL[4])
+        f.edge = St.RoundEdge(f, 8)
+        f.edge:SetColor(St.Line(0.1))
+        f.SetBorderColor = function(_, r, g, b, a) f.edge:SetColor(r, g, b, a) end
     elseif not dialog then
         f.bg = St.Fill(f, St.PANEL)
         f.bg:SetAllPoints()
@@ -246,7 +462,18 @@ function St.Window(name, w, h, title, posKey)
         ns.db.pos[posKey] = { point, relPoint, x, y }
     end)
     f.bar = bar
-    if theme.titleBar then
+    bar.isBar = true   -- widgets on it use dark colours when it is filled
+    if theme.new and St.filled then
+        -- Title bar filled with the accent (rounded top corners), dark text on it.
+        local fill = St.RoundFill(bar, 8, "BACKGROUND", 2, true)
+        fill:SetColor(St.Accent())
+    elseif theme.new then
+        -- A thin accent line under the title that fades out to the right.
+        local line = bar:CreateTexture(nil, "ARTWORK")
+        line:SetPoint("BOTTOMLEFT", 10, 0); line:SetPoint("BOTTOMRIGHT", -10, 0); Pixel(line, nil, 1)
+        local r, g, b = St.Accent()
+        Grad(line, r, g, b, 1, 0)
+    elseif theme.titleBar then
         -- Darkened title bar with a thin accent line underneath (Nibbelz style).
         local shade = St.Fill(bar, { 0, 0, 0, 0.35 })
         shade:SetAllPoints()
@@ -274,6 +501,31 @@ function St.Window(name, w, h, title, posKey)
     f.title:SetText(f.genTitle)
     St.windows[#St.windows + 1] = f
     if theme.title then f.title:SetTextColor(theme.title[1], theme.title[2], theme.title[3]) end
+    if St.filled then
+        f.title:SetTextColor(St.OnBar())
+        f.title:SetShadowOffset(0, 0)
+    end
+    -- The title never runs under the buttons and texts on the right of the title
+    -- bar: it ends 8px before the leftmost of them (cut off with "...").
+    local function FitTitle()
+        local tl = f.title:GetLeft()
+        local limit = bar:GetRight()
+        if not tl or not limit then return end
+        for _, c in ipairs({ bar:GetChildren() }) do
+            local l = c:IsShown() and c:GetLeft()
+            if l and l > tl and l < limit then limit = l end
+        end
+        for _, r in ipairs({ bar:GetRegions() }) do
+            if r ~= f.title and r:GetObjectType() == "FontString" and r:IsShown() and (r:GetText() or "") ~= "" then
+                local l = r:GetLeft()
+                if l and l > tl and l < limit then limit = l end
+            end
+        end
+        f.title:SetWordWrap(false)
+        f.title:SetWidth(max(40, limit - tl - 8))
+    end
+    f:HookScript("OnShow", function() C_Timer.After(0, FitTitle) end)
+    f:HookScript("OnSizeChanged", function() C_Timer.After(0, FitTitle) end)
 
     if blizz and UIPanelCloseButton then
         f.close = CreateFrame("Button", nil, bar, "UIPanelCloseButton")
@@ -287,9 +539,17 @@ function St.Window(name, w, h, title, posKey)
         local x = St.Text(f.close, 16, "CENTER")
         x:SetPoint("CENTER")
         x:SetText("x")
-        x:SetTextColor(1, 1, 1, 0.6)
-        f.close:SetScript("OnEnter", function() x:SetTextColor(1, 0.3, 0.3, 1) end)
-        f.close:SetScript("OnLeave", function() x:SetTextColor(1, 1, 1, 0.6) end)
+        if St.filled then
+            -- On the accent bar: dark x, full black on hover.
+            x:SetShadowOffset(0, 0)
+            x:SetTextColor(St.OnBar(0.45))
+            f.close:SetScript("OnEnter", function() x:SetTextColor(0, 0, 0, 1) end)
+            f.close:SetScript("OnLeave", function() x:SetTextColor(St.OnBar(0.45)) end)
+        else
+            x:SetTextColor(1, 1, 1, 0.6)
+            f.close:SetScript("OnEnter", function() x:SetTextColor(1, 0.3, 0.3, 1) end)
+            f.close:SetScript("OnLeave", function() x:SetTextColor(1, 1, 1, 0.6) end)
+        end
     else
         f.close = St.CloseButton(bar)
         f.close:SetPoint("RIGHT", -6, 0)
@@ -480,16 +740,54 @@ local function ForeverButton(parent, label, w, h, onClick)
     return b
 end
 
+-- A button label never runs past the button's edge: a label that is too wide gets a
+-- smaller font (down to 8), and below that it is cut off with "...". Runs again when
+-- the text or the button's width changes. Dropdowns (b.noFit) size their text
+-- themselves; the Blizzard buttons (Classic) keep their font and are only cut off.
+local function FitLabel(b)
+    local fs = b.text
+    if not fs or b.noFit or b.fitting then return end
+    local w = b:GetWidth()
+    if not w or w <= 0 then return end
+    b.fitting = true
+    local avail = max(10, w - 10)
+    fs:SetWordWrap(false)
+    if not b.forever then
+        local size = 11
+        local _, _, flags = fs:GetFont()
+        flags = flags or ""
+        local function Set(s)
+            if not fs:SetFont(fontPath, s, flags) then fs:SetFont(STANDARD_TEXT_FONT, s, flags) end
+        end
+        Set(size)
+        fs:SetWidth(0)
+        while size > 8 and (fs:GetStringWidth() or 0) > avail do
+            size = size - 1
+            Set(size)
+        end
+    end
+    fs:SetWidth(avail)
+    b.fitting = false
+end
+
 function St.Button(parent, label, w, h, onClick, template)
     if theme.button == "blizzard" and not template then
         local fb = ForeverButton(parent, label, w, h, onClick)
-        if fb then return fb end
+        if fb then
+            fb:HookScript("OnSizeChanged", FitLabel)
+            hooksecurefunc(fb, "SetText", function() FitLabel(fb) end)
+            FitLabel(fb)
+            return fb
+        end
     end
     local b = CreateFrame("Button", nil, parent, template)
     b:SetSize(w, h or 20)
     b.text = St.Text(b, 11, "CENTER")
     b.text:SetPoint("CENTER", 0, 0)
     b.text:SetText(label)
+    b:HookScript("OnSizeChanged", FitLabel)
+    hooksecurefunc(b.text, "SetText", function() FitLabel(b) end)
+    FitLabel(b)
     b.active = false
     function b:SetActive(on)
         self.active = on and true or false
@@ -497,6 +795,59 @@ function St.Button(parent, label, w, h, onClick, template)
     end
     if theme.button == "blizzard" then
         BlizzardButton(b)
+        b:SetScript("OnEnter", b.Paint)
+        b:SetScript("OnLeave", b.Paint)
+        if onClick then b:SetScript("OnClick", onClick) end
+        b:Paint()
+        return b
+    end
+    if theme.button == "filled" then
+        -- New design: rounded; faint white fill with a thin edge that turns accent on
+        -- hover. The selected / main button is filled with the accent, dark text.
+        local rad = floor(min(h or 20, 26) / 2 * 0.45 + 0.5)
+        local onBar = St.filled and parent.isBar
+        b.fill = St.RoundFill(b, rad)
+        b.edge = St.RoundEdge(b, rad)
+        b.SetBorderColor = function(_, r, g, bl, a) b.edge:SetColor(r, g, bl, a) end
+        function b:Paint()
+            local r, g, bl = St.Accent()
+            local hover = self:IsMouseOver()
+            if onBar then
+                -- On a filled title bar: dark tint, dark edge and text; selected =
+                -- filled dark with accent text.
+                local d = St.DARK
+                self.text:SetShadowOffset(0, 0)
+                if self.active then
+                    self.fill:SetColor(d[1], d[2], d[3], hover and 0.75 or 0.9)
+                    self.edge:SetColor(d[1], d[2], d[3], 1)
+                    self.text:SetTextColor(r, g, bl, 1)
+                else
+                    self.fill:SetColor(d[1], d[2], d[3], hover and 0.3 or 0.15)
+                    self.edge:SetColor(d[1], d[2], d[3], hover and 0.8 or 0.4)
+                    self.text:SetTextColor(d[1], d[2], d[3], 1)
+                end
+                return
+            end
+            if self.active then
+                self.fill:SetColor(r, g, bl, hover and 0.85 or 1)
+                self.edge:SetColor(r, g, bl, 1)
+                self.text:SetTextColor(St.DARK[1], St.DARK[2], St.DARK[3], 1)
+                self.text:SetShadowOffset(0, 0)
+            else
+                self.fill:SetColor(1, 1, 1, hover and 0.11 or 0.06)
+                self.text:SetShadowOffset(1, -1)
+                if self.danger then
+                    self.edge:SetColor(0.95, 0.3, 0.28, hover and 0.8 or 0.45)
+                    self.text:SetTextColor(1, 0.45, 0.42, 1)
+                elseif hover then
+                    self.edge:SetColor(r, g, bl, 0.9)
+                    self.text:SetTextColor(1, 1, 1, 1)
+                else
+                    self.edge:SetColor(St.Line(0.1))
+                    self.text:SetTextColor(1, 1, 1, 1)
+                end
+            end
+        end
         b:SetScript("OnEnter", b.Paint)
         b:SetScript("OnLeave", b.Paint)
         if onClick then b:SetScript("OnClick", onClick) end
@@ -631,6 +982,23 @@ end
 function St.Pill(parent, w, h)
     local p = CreateFrame("Frame", nil, parent)
     p:SetSize(w or 58, h or 16)
+    if theme.new then
+        -- New design: a fully rounded pill, tinted in the state's colour.
+        local rad = (h or 16) / 2
+        p.fill = St.RoundFill(p, rad, "ARTWORK")
+        p.edge = St.RoundEdge(p, rad)
+        p.text = St.Text(p, 10, "CENTER")
+        p.text:SetPoint("CENTER", 0, 0)
+        function p:SetState(state)
+            local info = ns.StateInfo(state)
+            local c = info.color
+            self.fill:SetColor(c[1], c[2], c[3], info.key == "wait" and 0.08 or 0.18)
+            self.edge:SetColor(c[1], c[2], c[3], info.key == "wait" and 0.15 or 0.4)
+            self.text:SetText(info.label)
+            self.text:SetTextColor(c[1], c[2], c[3], 1)
+        end
+        return p
+    end
     p.bg = St.Fill(p, { 1, 1, 1, 0.1 }, "ARTWORK")
     p.bg:SetAllPoints()
     St.Border(p, 0.3)
@@ -867,9 +1235,14 @@ function St.IconButton(parent, texture, size, tooltip, onClick)
     b.tex:SetAllPoints()
     b.tex:SetTexture(texture)
     b.tex:SetDesaturated(true)
-    b.tex:SetVertexColor(1, 1, 1, 0.6)
+    -- On a filled title bar the icon is dark (black on hover).
+    local onBar = St.filled and parent.isBar
+    local nr, ng, nb, na = 1, 1, 1, 0.6
+    if onBar then nr, ng, nb, na = 0, 0, 0, 0.6 end
+    b.tex:SetVertexColor(nr, ng, nb, na)
     b:SetScript("OnEnter", function(self)
         local r, g, bl = St.Accent()
+        if onBar then r, g, bl = 0, 0, 0 end
         self.tex:SetVertexColor(r, g, bl, 1)
         if tooltip then
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -878,7 +1251,7 @@ function St.IconButton(parent, texture, size, tooltip, onClick)
         end
     end)
     b:SetScript("OnLeave", function(self)
-        self.tex:SetVertexColor(1, 1, 1, 0.6)
+        self.tex:SetVertexColor(nr, ng, nb, na)
         GameTooltip:Hide()
     end)
     if onClick then b:SetScript("OnClick", onClick) end
@@ -922,6 +1295,29 @@ function St.Checkbox(parent, label, onChange)
             local hover = self:IsMouseOver()
             self.mark:SetShown(self.checked)
             glow:SetShown(hover)
+            self.text:SetTextColor(1, 1, 1, hover and 1 or 0.9)
+        end
+    elseif theme.check == "toggle" and theme.new then
+        -- New design: a rounded switch (pill track, round knob).
+        b.box:SetSize(30, 16)
+        b.box:SetBorderColor(0, 0, 0, 0)
+        bg:Hide()
+        b.mark:Hide()
+        local track = St.RoundFill(b.box, 8)
+        local knob = CreateFrame("Frame", nil, b.box)
+        knob:SetSize(12, 12)
+        local dot = St.RoundFill(knob, 6, "ARTWORK")
+        dot:SetColor(1, 1, 1, 1)
+        function b:Paint()
+            local r, g, bl = St.Accent()
+            local hover = self:IsMouseOver()
+            if self.checked then
+                track:SetColor(r, g, bl, 1)
+            else
+                track:SetColor(1, 1, 1, hover and 0.22 or 0.15)
+            end
+            knob:ClearAllPoints()
+            knob:SetPoint(self.checked and "RIGHT" or "LEFT", self.checked and -2 or 2, 0)
             self.text:SetTextColor(1, 1, 1, hover and 1 or 0.9)
         end
     elseif theme.check == "toggle" then
@@ -1047,9 +1443,7 @@ function St.Confirm(text, onYes)
         confirm:SetFrameStrata("FULLSCREEN_DIALOG")
         confirm:EnableMouse(true)
         confirm:SetToplevel(true)
-        local bg = St.Fill(confirm, St.PANEL)
-        bg:SetAllPoints()
-        St.Border(confirm, 0.25)
+        St.Panel(confirm, nil, 0.25)
         confirm.text = St.Text(confirm, 12, "CENTER")
         confirm.text:SetPoint("TOPLEFT", 16, -18)
         confirm.text:SetPoint("TOPRIGHT", -16, -18)
@@ -1087,9 +1481,7 @@ function St.ReloadPrompt(text)
         reloadPrompt:SetFrameStrata("FULLSCREEN_DIALOG")
         reloadPrompt:EnableMouse(true)
         reloadPrompt:SetToplevel(true)
-        local bg = St.Fill(reloadPrompt, St.PANEL)
-        bg:SetAllPoints()
-        St.Border(reloadPrompt, 0.25)
+        St.Panel(reloadPrompt, nil, 0.25)
         reloadPrompt.text = St.Text(reloadPrompt, 12, "CENTER")
         reloadPrompt.text:SetPoint("TOPLEFT", 16, -18)
         reloadPrompt.text:SetPoint("TOPRIGHT", -16, -18)
@@ -1124,9 +1516,7 @@ function St.ContextMenu(items, anchor)
         menuBlocker:SetScript("OnClick", function() menu:Hide(); menuBlocker:Hide() end)
         menu = CreateFrame("Frame", nil, UIParent)
         menu:SetFrameStrata("FULLSCREEN_DIALOG")
-        local bg = St.Fill(menu, { St.PANEL[1], St.PANEL[2], St.PANEL[3], 0.98 })
-        bg:SetAllPoints()
-        St.Border(menu, 0.2)
+        St.Panel(menu, 0.98, 0.2)
         menu.buttons = {}
     end
     for i, item in ipairs(items) do
@@ -1182,7 +1572,9 @@ end
 function St.Dropdown(parent, w, h, getText, getItems)
     local b
     b = St.Button(parent, "", w, h, function() St.ContextMenu(getItems(), b) end)
+    b.noFit = true   -- the text below is held between both edges (cut off with "...")
     if b.forever then St.ButtonFonts(b, "LEFT") end   -- keeps left-aligned on hover
+    b.text:SetWidth(0)
     b.text:ClearAllPoints()
     b.text:SetPoint("LEFT", 8, 0)
     b.text:SetPoint("RIGHT", -18, 0)

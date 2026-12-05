@@ -337,7 +337,8 @@ local function Init()
     local hint = St.Text(frame.bar, 10, "RIGHT")
     hint:SetPoint("RIGHT", -36, 0)
     hint:SetText(L["Right-click a player for their loot history"])
-    hint:SetTextColor(1, 1, 1, St.DIM)
+    hint:SetTextColor(St.OnBar(St.DIM))
+    if St.filled then hint:SetShadowOffset(0, 0) end
 
     -- Toolbar: time range, search, filters.
     local scopes = { { "all", L["All time"], 78 }, { "30", L["30 days"], 70 }, { "7", L["7 days"], 70 } }
