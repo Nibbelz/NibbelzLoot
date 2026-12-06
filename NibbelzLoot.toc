@@ -3,7 +3,7 @@
 ## Notes: Live Need/Greed/Pass overview for every group roll, roll history by day and dungeon, gold and AH value won, player stats, fair share, value alert and loot reminders. /nl, /rolls
 ## Notes-deDE: Live-Übersicht über Bedarf/Gier/Passen bei jedem Gruppenwurf, Wurf-Historie nach Tag und Dungeon, gewonnenes Gold und AH-Wert, Spielerstatistik, Fair Share, Wert-Alarm und Loot-Erinnerungen. /nl, /rolls
 ## Author: Nibbelz
-## Version: 1.6.9
+## Version: 1.6.10
 ## Category: Loot
 ## Category-deDE: Beute
 ## X-License: All Rights Reserved
@@ -24,7 +24,6 @@ GroupStats.lua
 PlayerLoot.lua
 Loot.lua
 Share.lua
-QuestMobs.lua
 Reals.lua
 ValueAlert.lua
 Conflicts.lua

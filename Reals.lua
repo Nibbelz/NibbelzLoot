@@ -364,7 +364,7 @@ local function RealIcon()
 end
 
 local function CreateReminder()
-    local SIZE = 44   -- same look as the quest item icon (QuestMobs.lua)
+    local SIZE = 44   -- icon size in pixels (scaled by the option)
     remind = CreateFrame("Button", "NibbelzLootRealReminder", UIParent)
     remind:SetSize(SIZE, SIZE)
     remind:SetFrameStrata("HIGH")

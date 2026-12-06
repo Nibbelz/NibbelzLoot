@@ -249,12 +249,6 @@ local DEFAULTS = {
     theme = "nibbelz",       -- window style (Style.lua), applied at load
     corners = "round",       -- new styles: round / soft / square corners
     header = "line",         -- new styles: title bar with a line or filled
-    questLootDungeon = true, -- mark enemies you must loot for a quest, in dungeons (QuestMobs.lua)
-    questLootWorld = true,   -- ... and outdoors
-    questIcon = false,       -- after killing one: the quest item's icon on screen (off on a new install)
-    questIconScale = 1,
-    questIconTime = 3,       -- seconds
-    questDoneHint = true,    -- a short hint when the last item of a quest objective is looted
     realIcon = false,        -- after a boss that drops Reals: blink a Real until you loot it (Reals.lua; off on a new install)
     realIconScale = 1,
     realIconTime = 61,       -- 1-60 seconds, 61 = until looted
@@ -293,7 +287,12 @@ local function InitDB()
         end
     end
     DB.opts.hideStats = DB.opts.hideStats or {}
+    -- The quest loot feature is gone (1.6.10): its settings too.
+    for _, k in ipairs({ "questLootDungeon", "questLootWorld", "questIcon", "questIconScale", "questIconTime", "questDoneHint", "questDoneSound" }) do
+        DB.opts[k] = nil
+    end
     DB.pos = DB.pos or {}
+    DB.pos.questIcon = nil
     DB.players = DB.players or {}
     DB.names = DB.names or {}
     ns.db = DB

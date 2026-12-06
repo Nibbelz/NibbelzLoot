@@ -14,6 +14,9 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.10",
+        en = { "The quest loot feature (tooltip line and quest item icon) is removed. Options > Loot icons now only has the Undermine Real icon." },
+        de = { "Die Quest-Beute-Funktion (Tooltip-Zeile und Quest-Item-Symbol) ist entfernt. Optionen > Loot-Symbole hat jetzt nur noch das Undermine-Real-Symbol." } },
     { "1.6.9",
         en = {
             "Six new window styles (Turquoise, Midnight, Frost, Arcane, Graphite, Gold) with round, soft or square corners and a lined or filled title bar: Options > General.",

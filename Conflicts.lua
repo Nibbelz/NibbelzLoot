@@ -2,7 +2,6 @@
 -- not get things twice. Checked at login (a chat note once per overlap) and shown
 -- in Options > Loot icons.
 --   NaowhForever: its own Undermine Real Reminder (two blinking Reals).
---   Questie: quest objectives in enemy tooltips (two quest lines in the tooltip).
 local _, ns = ...
 local L = ns.L
 
@@ -27,14 +26,6 @@ local CHECKS = {
             return ok and on == true
         end,
         text = "NaowhForever's Undermine Real Reminder is on too: you get two blinking Reals. Switch one of them off.",
-    },
-    {
-        key = "questie",
-        test = function(o)
-            if o.questLootDungeon == false and o.questLootWorld == false then return false end
-            return Loaded("Questie")
-        end,
-        text = "Questie also shows quest objectives in enemy tooltips; the line \"Loot it for your quest\" adds to it.",
     },
 }
 

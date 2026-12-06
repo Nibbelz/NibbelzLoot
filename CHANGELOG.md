@@ -1,5 +1,10 @@
 # Nibbelz Loot
 
+## 1.6.10 (minor)
+
+- The **quest loot** feature is removed: no more "Loot it for your quest" line in enemy tooltips, no quest item icon after a kill, no hint when the last quest item is looted. Its options (Options > Loot icons > Quest loot) and its saved settings are gone too, and so is the Questie overlap note.
+- Options > Loot icons now only holds the Undermine Real icon.
+
 ## 1.6.9 (minor)
 
 - New: **six new window styles** in the new Nibbelz design: Turquoise, Midnight, Frost, Arcane, Graphite and Gold. Neutral dark panels, white text, the accent colour only on edges, lines and the main button.

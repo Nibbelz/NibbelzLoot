@@ -30,12 +30,6 @@ local function Apply()
     controls.corners:Update()
     controls.header:Update()
     controls.ahSource:Update()
-    controls.questDungeon:SetChecked(o.questLootDungeon)
-    controls.questWorld:SetChecked(o.questLootWorld)
-    controls.questIcon:SetChecked(o.questIcon ~= false)
-    controls.questIconScale:SetValue(math.floor((o.questIconScale or 1) * 100 + 0.5))
-    controls.questIconTime:SetValue(o.questIconTime or 3)
-    controls.questDoneHint:SetChecked(o.questDoneHint ~= false)
     controls.realIcon:SetChecked(o.realIcon ~= false)
     controls.realIconScale:SetValue(math.floor((o.realIconScale or 1) * 100 + 0.5))
     controls.realIconTime:SetValue(o.realIconTime or 61)
@@ -386,9 +380,8 @@ local function Build()
     Row({ Btn(L["Test alert"], function() ns.ValueAlert:Test() end), controls.valueAlertMove })
     EndSection()
 
-    -- Loot icons: quest items to loot (tooltip line, icon after the kill) and the
-    -- Undermine Real reminder after a boss kill.
-    -- Sub-heading inside a category ("Quest loot", "Undermine Reals"): bigger, in the
+    -- Loot icons: the Undermine Real reminder after a boss kill.
+    -- Sub-heading inside a category ("Undermine Reals"): bigger, in the
     -- accent colour, with a line, so you see at a glance where each part starts.
     local function SubTitle(text)
         y = y + 4
@@ -403,14 +396,6 @@ local function Build()
         y = y + 26
     end
     Section("lootIcons", L["LOOT ICONS"])
-    -- The two icons, each switched on its own: quest item after a kill, Undermine Real.
-    controls.questIcon = St.Checkbox(body, L["Quest item icon"], function(on)
-        ns.db.opts.questIcon = on
-        if not on and ns.QuestMobs:IsMoving() then
-            ns.QuestMobs:SetMoving(false)
-            controls.questIconMove.text:SetText(L["Move icon"])
-        end
-    end)
     controls.realIcon = St.Checkbox(body, L["Undermine Real icon"], function(on)
         ns.db.opts.realIcon = on
         if not on and ns.Reals:IsReminderMoving() then
@@ -420,8 +405,8 @@ local function Build()
         if not on then ns.Reals:HideReminder() end
         if ns.Conflicts then controls.conflicts:SetText(ns.Conflicts:Text()) end
     end)
-    Row({ controls.questIcon, controls.realIcon })
-    -- Another addon that does the same (NaowhForever's Real reminder, Questie's tooltips).
+    Row({ controls.realIcon }, 2)
+    -- Another addon that does the same (NaowhForever's Real reminder).
     controls.conflicts = St.Text(body, 10)
     controls.conflicts:SetPoint("TOPLEFT", PAD, -y)
     controls.conflicts:SetPoint("RIGHT", body, "RIGHT", -PAD, 0)
@@ -430,40 +415,6 @@ local function Build()
     controls.conflicts:SetHeight(40)
     controls.conflicts:SetTextColor(1, 0.6, 0.3, 1)
     y = y + 44
-    SubTitle(L["Quest loot"])
-    controls.questDungeon = St.Checkbox(body, L["Mark enemies to loot for a quest in dungeons"], function(on)
-        ns.db.opts.questLootDungeon = on
-    end)
-    Full(controls.questDungeon, 26)
-    controls.questWorld = St.Checkbox(body, L["Mark enemies to loot for a quest outdoors"], function(on)
-        ns.db.opts.questLootWorld = on
-    end)
-    Full(controls.questWorld, 26)
-    Note(L["A line in the tooltip shows enemies that drop an item your quest still needs."], 34)
-    -- After killing one: the quest item's icon pops up on screen.
-    controls.questIconScale = St.Slider(body, L["Icon size"], 50, 250, 10,
-        function(v) return v .. "%" end,
-        function(v)
-            ns.db.opts.questIconScale = v / 100
-            ns.QuestMobs:ApplyScale()
-        end)
-    Full(controls.questIconScale, 44)
-    controls.questIconTime = St.Slider(body, L["Icon shown for"], 1, 10, 1,
-        function(v) return format(L["%d sec"], v) end,
-        function(v) ns.db.opts.questIconTime = v end)
-    Full(controls.questIconTime, 44)
-    controls.questIconMove = Btn(L["Move icon"], function()
-        local on = ns.QuestMobs:SetMoving(not ns.QuestMobs:IsMoving())
-        controls.questIconMove.text:SetText(on and L["Done moving"] or L["Move icon"])
-    end)
-    Row({ controls.questIconMove }, 2)
-    -- When the last item of a quest objective is looted: a hint, and a sound if wanted.
-    controls.questDoneHint = St.Checkbox(body, L["Hint when all items of a quest are looted"], function(on)
-        ns.db.opts.questDoneHint = on
-    end)
-    Full(controls.questDoneHint, 26)
-    y = y + 8
-
     -- Undermine Reals: blink a Real after a boss that drops one, until you loot it.
     SubTitle(L["Undermine Reals"])
     controls.realIconScale = St.Slider(body, L["Icon size"], 50, 250, 10,
@@ -539,12 +490,8 @@ local function Build()
     St.Resizable(frame, W, 220, 760, 1200, Layout)
     frame:HookScript("OnSizeChanged", Layout)
     frame:HookScript("OnShow", function() C_Timer.After(0, Layout) end)
-    -- Closing the options ends moving the quest item icon.
+    -- Closing the options ends moving the Real icon and the value alert banner.
     frame:HookScript("OnHide", function()
-        if ns.QuestMobs:IsMoving() then
-            ns.QuestMobs:SetMoving(false)
-            controls.questIconMove.text:SetText(L["Move icon"])
-        end
         if ns.Reals:IsReminderMoving() then
             ns.Reals:SetReminderMoving(false)
             controls.realIconMove.text:SetText(L["Move icon"])
