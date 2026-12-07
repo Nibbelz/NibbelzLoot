@@ -14,6 +14,9 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.11",
+        en = { "The older styles EllesmereUI, Naowh, Naowh Midnight and Dark are removed. Naowh Midnight becomes the new Midnight, the others the Nibbelz style." },
+        de = { "Die älteren Stile EllesmereUI, Naowh, Naowh Midnight und Dunkel sind entfernt. Aus Naowh Midnight wird das neue Midnight, aus den anderen der Nibbelz-Stil." } },
     { "1.6.10",
         en = { "The quest loot feature (tooltip line and quest item icon) is removed. Options > Loot icons now only has the Undermine Real icon." },
         de = { "Die Quest-Beute-Funktion (Tooltip-Zeile und Quest-Item-Symbol) ist entfernt. Optionen > Loot-Symbole hat jetzt nur noch das Undermine-Real-Symbol." } },

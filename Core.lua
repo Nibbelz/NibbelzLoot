@@ -275,6 +275,10 @@ local function InitDB()
         DB.opts.nibbelzStyle = true
         DB.opts.theme = "nibbelz"
     end
+    -- The styles EllesmereUI, Naowh, Naowh Midnight and Dark are gone (1.6.11): the
+    -- new Midnight for Naowh Midnight, the Nibbelz style for the others.
+    local gone = { midnight = "nbzmidnight", ellesmere = "nibbelz", naowh = "nibbelz", dark = "nibbelz" }
+    if gone[DB.opts.theme] then DB.opts.theme = gone[DB.opts.theme] end
     -- How long the roll window stays open after the last roll: 0 = it never opens by
     -- itself, 1-60 seconds, STAY_OPEN = it stays open. Replaces autoShow / autoClose.
     if DB.opts.liveStay == nil then

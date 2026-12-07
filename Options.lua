@@ -207,7 +207,7 @@ local function Build()
     local function Reload()
         St.ReloadPrompt(L["The new window style is used after a UI reload. Reload now?"])
     end
-    -- The six new colour sets first, then the Nibbelz style and Classic, then the older ones.
+    -- The six new colour sets first, then the Nibbelz style and Classic.
     controls.style = St.Dropdown(body, COL_W, 22, function()
         return L["Style: "] .. StyleLabel(ns.db.opts.theme)
     end, function()
@@ -215,7 +215,6 @@ local function Build()
         for _, t in ipairs(St.THEMES) do
             local key = t.key
             local text = L[t.label]
-            if t.old then text = "|cff9a9a9a" .. text .. "|r" end
             items[#items + 1] = { text, function()
                 if ns.db.opts.theme == key then return end
                 ns.db.opts.theme = key

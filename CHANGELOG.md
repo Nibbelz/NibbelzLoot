@@ -1,5 +1,11 @@
 # Nibbelz Loot
 
+## 1.6.11 (minor)
+
+- The older window styles **EllesmereUI, Naowh, Naowh Midnight and Dark** are removed. The style list now has the six new styles, the Nibbelz style and Classic.
+  - If you used one of them: Naowh Midnight becomes the new Midnight, the others become the Nibbelz style (on the next login or reload).
+  - Windows no longer take the accent colour or font from EllesmereUI.
+
 ## 1.6.10 (minor)
 
 - The **quest loot** feature is removed: no more "Loot it for your quest" line in enemy tooltips, no quest item icon after a kill, no hint when the last quest item is looted. Its options (Options > Loot icons > Quest loot) and its saved settings are gone too, and so is the Questie overlap note.
