@@ -1,5 +1,11 @@
 # Nibbelz Loot
 
+## 1.6.12 (minor)
+
+- **Works without other addons**: the Expressway font was taken from the EllesmereUI folder. Without it, buttons, edit boxes and the dropdown lines showed no text. Now Expressway is used only when an addon has it (EllesmereUI, ElvUI or a SharedMedia font); otherwise every text uses the game font. No other addon is needed.
+- **Undermine Reals without NaowhForever**: the Real data (bosses, drop chances) is built in. Boss names in your client language are now learned in game when you kill the boss, no longer read from NaowhForever.
+- Cleanup: unused texts of removed features are gone (instances, gold per hour, loot battle, quest loot, old styles, Questie hint). OptionalDeps: NaowhForever_QoL removed (not used), ElvUI and LibSharedMedia-3.0 added (they can provide the Expressway font).
+
 ## 1.6.11 (minor)
 
 - The older window styles **EllesmereUI, Naowh, Naowh Midnight and Dark** are removed. The style list now has the six new styles, the Nibbelz style and Classic.

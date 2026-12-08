@@ -92,12 +92,38 @@ function St.ApplyTheme(key, corners, header)
         St.filled = header == "filled"
     end
     fontPath = STANDARD_TEXT_FONT
-    if theme.font == "expressway" then
-        -- EllesmereUI's Expressway; St.Text falls back to the game font if it's missing.
-        local eui = _G.EllesmereUI
-        fontPath = (eui and eui.EXPRESSWAY) or "Interface\\AddOns\\EllesmereUI\\media\\fonts\\Expressway.TTF"
-    end
+    if theme.font == "expressway" then fontPath = St.Expressway() or STANDARD_TEXT_FONT end
     St.RefreshAccent()
+end
+
+-- Expressway is not part of this addon: it is used when another addon has it
+-- (EllesmereUI, ElvUI, a SharedMedia font), else every text uses the game font.
+-- Each path is tried once on a hidden font string: a missing file would leave
+-- buttons and edit boxes without any text.
+local expressway
+function St.Expressway()
+    if expressway ~= nil then return expressway or nil end
+    expressway = false
+    local probe = UIParent:CreateFontString(nil, "OVERLAY")
+    local function Usable(path)
+        if type(path) ~= "string" or path == "" then return false end
+        local ok, res = pcall(probe.SetFont, probe, path, 11, "")
+        return ok and res and true or false
+    end
+    local eui = _G.EllesmereUI
+    local lsm = _G.LibStub and _G.LibStub("LibSharedMedia-3.0", true)
+    local list = {
+        eui and eui.EXPRESSWAY,
+        lsm and lsm:Fetch("font", "Expressway", true),
+        "Interface\\AddOns\\EllesmereUI\\media\\fonts\\Expressway.TTF",
+        "Interface\\AddOns\\ElvUI\\Core\\Media\\Fonts\\Expressway.ttf",
+        "Interface\\AddOns\\ElvUI\\Media\\Fonts\\Expressway.ttf",
+    }
+    for i = 1, 5 do
+        if Usable(list[i]) then expressway = list[i] break end
+    end
+    probe:Hide()
+    return expressway or nil
 end
 
 function St.AccentHex()
@@ -660,7 +686,7 @@ function St.ButtonFonts(b, justify)
         set = {}
         for key, c in pairs({ n = { 1, 0.82, 0 }, h = { 1, 1, 1 }, d = { 0.5, 0.5, 0.5 } }) do
             local fo = CreateFont("NibbelzLootButtonFont" .. key .. justify)
-            fo:SetFont(fontPath, 11, "")
+            if not fo:SetFont(fontPath, 11, "") then fo:SetFont(STANDARD_TEXT_FONT, 11, "") end
             fo:SetTextColor(c[1], c[2], c[3])
             fo:SetShadowColor(0, 0, 0, 1)
             fo:SetShadowOffset(1, -1)
@@ -978,7 +1004,7 @@ function St.Pill(parent, w, h)
         p.text:ClearAllPoints()
         p.text:SetPoint("LEFT", p.icon, "RIGHT", 3, 0)
         p.text:SetJustifyH("LEFT")
-        p.text:SetFont(fontPath, 11, "")
+        if not p.text:SetFont(fontPath, 11, "") then p.text:SetFont(STANDARD_TEXT_FONT, 11, "") end
         function p:SetState(state)
             local info = ns.StateInfo(state)
             local c = info.color
@@ -1010,7 +1036,7 @@ function St.Search(parent, w, h, placeholder, onChange)
     local e = CreateFrame("EditBox", nil, parent)
     e:SetSize(w, h or 20)
     e:SetAutoFocus(false)
-    e:SetFont(St.FontPath(), 11, "")
+    if not e:SetFont(St.FontPath(), 11, "") then e:SetFont(STANDARD_TEXT_FONT, 11, "") end
     e:SetTextInsets(6, 6, 0, 0)
     e:SetTextColor(1, 1, 1, 0.9)
     local bg = St.Fill(e, { 0, 0, 0, 0.35 })

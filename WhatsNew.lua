@@ -14,6 +14,15 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.12",
+        en = {
+            "Works without other addons: without EllesmereUI, buttons and edit boxes showed no text. Expressway is now used only when an addon has it, else the game font.",
+            "Undermine Reals no longer need NaowhForever: boss names are learned in game when you kill the boss.",
+        },
+        de = {
+            "Läuft ohne andere Addons: ohne EllesmereUI zeigten Buttons und Eingabefelder keinen Text. Expressway wird nur noch genutzt, wenn ein Addon es hat, sonst die Spielschrift.",
+            "Undermine Reals brauchen NaowhForever nicht mehr: Boss-Namen werden im Spiel gelernt, wenn du den Boss tötest.",
+        } },
     { "1.6.11",
         en = { "The older styles EllesmereUI, Naowh, Naowh Midnight and Dark are removed. Naowh Midnight becomes the new Midnight, the others the Nibbelz style." },
         de = { "Die älteren Stile EllesmereUI, Naowh, Naowh Midnight und Dunkel sind entfernt. Aus Naowh Midnight wird das neue Midnight, aus den anderen der Nibbelz-Stil." } },

@@ -4,7 +4,8 @@
 -- (per character, until the daily reset) and shows it in its own window (/reals).
 -- Detection: the loot window (the corpse the Real lies on), else the last boss
 -- killed when the currency goes up.
--- Boss lists: NaowhForever_DungeonJournal's dungeon data (NPC and encounter IDs).
+-- Boss lists: NPC and encounter IDs, built in (first taken from NaowhForever's
+-- dungeon data; nothing of NaowhForever is needed at run time).
 local _, ns = ...
 local St, L = ns.St, ns.L
 
@@ -170,11 +171,19 @@ for _, d in ipairs(DUNGEONS) do
     end
 end
 
--- The boss name in the client's language, from NaowhForever's journal when it has one.
+-- The boss name in the client's language: learned in game from the encounter's name
+-- when you kill it (ns.db.realNames, NPC ID -> name, for all characters). Until a boss
+-- was killed once, and on English clients, the English name of the list.
 local function BossName(b)
-    local naowh = _G.NaowhForever
-    local names = naowh and naowh.Journal and naowh.Journal.Names and naowh.Journal.Names.npcs
+    local names = ns.db and ns.db.realNames
     return names and names[b.key] or b[2]
+end
+
+local IS_ENGLISH = GetLocale() == "enUS" or GetLocale() == "enGB"
+local function LearnName(b, name)
+    if IS_ENGLISH or not (b and ns.db and type(name) == "string" and name ~= "") then return end
+    ns.db.realNames = ns.db.realNames or {}
+    ns.db.realNames[b.key] = name
 end
 
 -------------------------------------------------------------------------------
@@ -307,7 +316,7 @@ end
 --  Movable, size and time adjustable, can be switched off (like the quest item icon).
 -------------------------------------------------------------------------------
 -- Encounters that drop a Real once a day: encounter ID -> the boss's NPC ID (whose
--- corpse you loot). The list as in NaowhForever's Undermine Real Reminder data.
+-- corpse you loot). Built in (first taken from NaowhForever's Undermine Real Reminder data).
 local DROPS = {
     -- Blackrock Depths
     [234] = 9056, [232] = 9017, [238] = 9537, [239] = 9502, [236] = 9033, [237] = 8983,
@@ -477,6 +486,7 @@ local function OnBossKill(id, name)
     end
     c.reminded[id] = true
     local boss = byNpc[npc]
+    LearnName(boss, name)
     pending[npc] = boss and BossName(boss) or name or "?"
     Debug(format("encounter %d (%s): reminder", id, tostring(name)))
     R:ShowReminder(pending[npc])
@@ -524,7 +534,10 @@ events:SetScript("OnEvent", function(_, event, a1, a2, a3, a4, a5)
         Debug(format("ENCOUNTER_END %s %s success=%s", tostring(id), tostring(ns.Plain(a2)), tostring(success)))
         if id and (success == 1 or success == true) then
             local boss = byEncounter[id]
-            if boss then lastKill, lastKillAt = boss, GetTime() end
+            if boss then
+                lastKill, lastKillAt = boss, GetTime()
+                LearnName(boss, ns.Plain(a2, "string"))
+            end
             OnBossKill(id, ns.Plain(a2, "string"))
         end
     elseif event == "CURRENCY_DISPLAY_UPDATE" then
