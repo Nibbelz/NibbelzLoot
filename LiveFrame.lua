@@ -103,12 +103,13 @@ local function ItemTooltip(owner, rec)
     local ah = ns.AH(rec)
     if ah then GameTooltip:AddDoubleLine(L["AH value"], ns.Money(ah), 1, 1, 1, 1, 1, 1) end
     GameTooltip:AddLine(L["Shift-click to link it."], 0.6, 0.6, 0.6)
+    GameTooltip:AddLine(L["Ctrl + right-click: preview"], 0.6, 0.6, 0.6)
     GameTooltip:Show()
 end
 
 local function NewCard()
     local c = CreateFrame("Button", nil, content)
-    c:RegisterForClicks("LeftButtonUp")
+    c:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     c.bg = St.Fill(c, { 1, 1, 1, 0.025 })
     c.bg:SetAllPoints()
     St.Border(c, 0.07)
@@ -119,19 +120,24 @@ local function NewCard()
     c.icon:SetScript("OnEnter", function(self) if c.entry then ItemTooltip(self, c.entry.rec) end end)
     c.icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
     -- A click on the card or its icon folds the player rows in or out (also while
-    -- the roll is still running); Shift-click links the item.
-    local function Toggle()
+    -- the roll is still running); Shift-click links the item, Ctrl + right-click
+    -- shows it in the preview window. A plain right-click does nothing.
+    local function Toggle(_, button)
         local e = c.entry
         if not e then return end
+        if button == "RightButton" then
+            if IsControlKeyDown() then ns.PreviewItem(e.rec.link) end
+            return
+        end
         if IsModifiedClick("CHATLINK") then
-            HandleModifiedItemClick(e.rec.link)
+            ns.LinkItem(e.rec.link)
             return
         end
         e.open = not c.expanded
         Live:Render(false)
     end
     c.icon:SetScript("OnMouseUp", function(_, button)
-        if button == "LeftButton" then Toggle() end
+        if button == "LeftButton" or button == "RightButton" then Toggle(nil, button) end
     end)
 
     c.name = St.Text(c, 12)

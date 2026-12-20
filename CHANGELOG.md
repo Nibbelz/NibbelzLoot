@@ -1,5 +1,10 @@
 # Nibbelz Loot
 
+## 1.6.13 (minor)
+
+- **Preview in the loot roll window**: Ctrl + right-click on an item card (or its icon) shows the item in the game's preview window (dressing room). Items without an appearance get a short note in the chat. The item tooltip names the shortcut.
+- **Chat error fixed** ("attempt to perform arithmetic on a secret number value (execution tainted by 'NibbelzLoot')" in the chat input's UpdateHeader): shift-clicking an item in the addon's windows no longer goes through the game's HandleModifiedItemClick. Called from addon code, that could open the chat input and leave its chat type tainted, and every later whisper or slash command through that input failed. Now the link is only added to a chat input that is already open. If none is open, the link is printed in the chat window, where a shift-click puts it into the input the game's own way.
+
 ## 1.6.12 (minor)
 
 - **Works without other addons**: the Expressway font was taken from the EllesmereUI folder. Without it, buttons, edit boxes and the dropdown lines showed no text. Now Expressway is used only when an addon has it (EllesmereUI, ElvUI or a SharedMedia font); otherwise every text uses the game font. No other addon is needed.

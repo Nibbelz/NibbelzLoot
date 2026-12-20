@@ -103,6 +103,40 @@ function ns.Print(msg)
     print("|cff0cd29fNibbelz Loot|r " .. tostring(msg))
 end
 
+-- Shift-click on an item in our windows. Never HandleModifiedItemClick: called
+-- from addon code it may open the chat input itself, and the chat type it sets
+-- there is then tainted. Every later message through that input (whisper, slash
+-- command) fails on secret values in UpdateHeader, blamed on this addon.
+-- InsertLink only adds the link to a chat input that is already open. If none
+-- is open, the link goes into the chat window: shift-clicking it there is the
+-- game's own (untainted) way to put it into the input.
+function ns.LinkItem(link)
+    if type(link) ~= "string" or link == "" then return end
+    local insert = (ChatFrameUtil and ChatFrameUtil.InsertLink) or ChatEdit_InsertLink
+    if insert then
+        local ok, done = pcall(insert, link)
+        if ok and done then return end
+    end
+    ns.Print(link .. "  |cff9a9a9a" .. L["(open the chat with Enter first, or shift-click the link here)"] .. "|r")
+end
+
+-- Ctrl + right-click: show the item in the game's preview window (dressing room;
+-- mounts and pets too, where the game supports it). Items that cannot be shown
+-- (no appearance) get a short note.
+function ns.PreviewItem(link)
+    if type(link) ~= "string" or link == "" then return end
+    local show = DressUpLink or DressUpItemLink
+    -- Not every game version returns true when it shows the item, so a wearable
+    -- item counts as shown as long as the call did not fail.
+    local isDress = (C_Item and C_Item.IsDressableItemByID) or IsDressableItem
+    local dressable = isDress and select(2, pcall(isDress, link)) == true
+    local ok, shown = false, false
+    if show then ok, shown = pcall(show, link) end
+    if not (ok and (shown or dressable)) then
+        ns.Print(link .. "  |cff9a9a9a" .. L["cannot be previewed"] .. "|r")
+    end
+end
+
 function ns.ClassColor(class)
     local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
     if c then return c.r, c.g, c.b end

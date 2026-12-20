@@ -424,7 +424,7 @@ local function ListMake(l)
         local item = self.item
         if not (item and item.rec) then return end
         if IsModifiedClick("CHATLINK") then
-            HandleModifiedItemClick(item.rec.link)
+            ns.LinkItem(item.rec.link)
             return
         end
         state.selRec = item.rec.id
@@ -610,7 +610,7 @@ local function BuildDetail(parent)
     d.tipMode = ns.TipModeButton and ns.TipModeButton(d, 110, 18)
     if d.tipMode then d.tipMode:SetPoint("TOPRIGHT", -8, -10) end
     d.icon:SetScript("OnMouseUp", function()
-        if d.rec and IsModifiedClick("CHATLINK") then HandleModifiedItemClick(d.rec.link) end
+        if d.rec and IsModifiedClick("CHATLINK") then ns.LinkItem(d.rec.link) end
     end)
     d.name = St.Text(d, 13)
     d.name:SetPoint("TOPLEFT", d.icon, "TOPRIGHT", 8, -2)

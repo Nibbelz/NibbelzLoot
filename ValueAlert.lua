@@ -87,7 +87,7 @@ local function Build()
         GameTooltip:Hide()
     end)
     frame:SetScript("OnClick", function(self)
-        if self.link and IsModifiedClick("CHATLINK") then HandleModifiedItemClick(self.link) end
+        if self.link and IsModifiedClick("CHATLINK") then ns.LinkItem(self.link) end
     end)
     -- Shown SHOW_TIME seconds, then fades over one second; held while the mouse is on it.
     frame:SetScript("OnUpdate", function(self, elapsed)

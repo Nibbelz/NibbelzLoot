@@ -156,7 +156,7 @@ local function Make(l)
     row.sep:SetPoint("BOTTOMLEFT", 6, 1); row.sep:SetPoint("BOTTOMRIGHT", -6, 1); row.sep:SetHeight(1)
     row:SetScript("OnClick", function(self)
         local item = self.item
-        if item and item.rec and IsModifiedClick("CHATLINK") then HandleModifiedItemClick(item.rec.link) end
+        if item and item.rec and IsModifiedClick("CHATLINK") then ns.LinkItem(item.rec.link) end
     end)
     row:SetScript("OnEnter", function(self)
         self:PaintState(false)

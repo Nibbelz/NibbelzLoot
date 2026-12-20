@@ -14,6 +14,15 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.13",
+        en = {
+            "Loot roll window: Ctrl + right-click on an item shows it in the preview window (dressing room).",
+            "Fixed a chat error after shift-clicking items in the addon's windows: whispers and slash commands failed afterwards. With the chat closed, the link now appears in the chat window to shift-click there.",
+        },
+        de = {
+            "Würfe-Fenster: Strg + Rechtsklick auf ein Item zeigt es in der Vorschau (Anprobe).",
+            "Chat-Fehler nach Shift-Klick auf Items in den Addon-Fenstern behoben: danach schlugen Flüstern und Slash-Befehle fehl. Ist der Chat zu, erscheint der Link jetzt im Chatfenster zum Shift-Klicken.",
+        } },
     { "1.6.12",
         en = {
             "Works without other addons: without EllesmereUI, buttons and edit boxes showed no text. Expressway is now used only when an addon has it, else the game font.",
