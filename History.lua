@@ -203,7 +203,7 @@ local function GroupSum(scoped)
             elseif e.s == S.GREED or e.s == S.XMOG then t.greed = t.greed + 1
             elseif e.s == S.PASS then t.pass = t.pass + 1 end
         end
-        if rec.win then
+        if rec.win or rec.wdel then
             t.won = t.won + 1
             t.gold = t.gold + (rec.sell or 0)
             t.ah = t.ah + (ns.AH(rec) or 0)
@@ -415,14 +415,22 @@ local function ListMake(l)
     row.stateIcon:SetSize(13, 13)
     row.stateIcon:SetPoint("RIGHT", row.value, "LEFT", -3, 0)
     -- "Your roll" above the pick and roll on the right, so it is clear whose it is.
+    -- Anchored to the row, not to the roll: a Pass has no roll, the empty text has
+    -- no height and the label slid down onto the pick icon.
     row.who = St.Text(row, 9, "RIGHT")
-    row.who:SetPoint("BOTTOMRIGHT", row.value, "TOPRIGHT", 0, 1)
+    row.who:SetPoint("BOTTOMRIGHT", row, "RIGHT", -8, 8)
     row.who:SetTextColor(1, 1, 1, 0.45)
     row.sep = St.Fill(row, { 1, 1, 1, 0.07 }, "BORDER")
     row.sep:SetPoint("BOTTOMLEFT", 6, 2); row.sep:SetPoint("BOTTOMRIGHT", -6, 2); row.sep:SetHeight(1)
-    row:SetScript("OnClick", function(self)
+    -- Ctrl + right-click shows the item in the dressing room.
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row:SetScript("OnClick", function(self, button)
         local item = self.item
         if not (item and item.rec) then return end
+        if button == "RightButton" then
+            if IsControlKeyDown() then ns.PreviewItem(item.rec.link) end
+            return
+        end
         if IsModifiedClick("CHATLINK") then
             ns.LinkItem(item.rec.link)
             return
@@ -481,16 +489,16 @@ local function ListFill(row, item)
             if m.w then
                 local ar, ag, ab = St.Accent()
                 line = line .. format("  |cff%02x%02x%02x%s|r", ar * 255, ag * 255, ab * 255, L["won it"])
-            elseif rec.win then
-                line = line .. "  |cff9a9a9a(" .. L["went to"] .. " " .. rec.win .. ")|r"
+            elseif rec.win or rec.wdel then
+                line = line .. "  |cff9a9a9a(" .. L["went to"] .. " " .. ns.WinnerName(rec) .. "|cff9a9a9a)|r"
             elseif rec.ap then
                 line = line .. "  |cff9a9a9a(" .. L["Everyone passed"] .. ")|r"
             end
             row.sub:SetText(line)
         elseif rec.ap then
             row.sub:SetText("|cff9a9a9a" .. L["Everyone passed"] .. "|r")
-        elseif rec.win then
-            row.sub:SetText(L["Won by"] .. " " .. ns.ClassName(rec.win, rec.wc) .. " " .. St.StateMarkup(rec.ws, 11) .. " " .. (rec.wr or ""))
+        elseif rec.win or rec.wdel then
+            row.sub:SetText(L["Won by"] .. " " .. ns.WinnerName(rec) .. " " .. St.StateMarkup(rec.ws, 11) .. " " .. (rec.wr or ""))
         else
             row.sub:SetText("|cff9a9a9a" .. L["Rolling..."] .. "|r")
         end
@@ -609,8 +617,13 @@ local function BuildDetail(parent)
     -- Item tooltip on hover: off / hover / compare.
     d.tipMode = ns.TipModeButton and ns.TipModeButton(d, 110, 18)
     if d.tipMode then d.tipMode:SetPoint("TOPRIGHT", -8, -10) end
-    d.icon:SetScript("OnMouseUp", function()
-        if d.rec and IsModifiedClick("CHATLINK") then ns.LinkItem(d.rec.link) end
+    d.icon:SetScript("OnMouseUp", function(_, button)
+        if not d.rec then return end
+        if button == "RightButton" then
+            if IsControlKeyDown() then ns.PreviewItem(d.rec.link) end
+        elseif IsModifiedClick("CHATLINK") then
+            ns.LinkItem(d.rec.link)
+        end
     end)
     d.name = St.Text(d, 13)
     d.name:SetPoint("TOPLEFT", d.icon, "TOPRIGHT", 8, -2)

@@ -904,9 +904,9 @@ end
 -------------------------------------------------------------------------------
 function ns.Status(rec)
     if rec.ap then return "|cff9a9a9a" .. L["Everyone passed"] .. "|r" end
-    if rec.win then
+    if rec.win or rec.wdel then
         local label = rec.ws and ns.StateInfo(rec.ws).label or ""
-        return format(L["%s won with %s %s"], ns.ClassName(rec.win, rec.wc), label, rec.wr and tostring(rec.wr) or "")
+        return format(L["%s won with %s %s"], ns.WinnerName(rec), label, rec.wr and tostring(rec.wr) or "")
     end
     local waitingOn, leader = 0, nil
     for _, e in ipairs(rec.rolls or {}) do
@@ -1128,6 +1128,7 @@ function ns.PlayerStats(since)
             local info = DB.players[name]
             p = { name = name, c = class or (info and info.c), g = info and info.g,
                 runs = 0, items = 0, gold = 0, ah = 0, seen = {}, me = name == me or nil }
+            ns.NewRollStats(p)
             players[name] = p
             list[#list + 1] = p
         end
@@ -1147,7 +1148,11 @@ function ns.PlayerStats(since)
     end
     for _, rec in ipairs(DB.rolls) do
         if rec.t >= since then
-            for _, e in ipairs(rec.rolls or {}) do Seen(P(e.n, e.c), rec.v) end
+            for _, e in ipairs(rec.rolls or {}) do
+                local p = P(e.n, e.c)
+                Seen(p, rec.v)
+                ns.AddRollStats(p, rec, e)
+            end
             if rec.win then
                 local p = P(rec.win, rec.wc)
                 Seen(p, rec.v)
@@ -1157,8 +1162,41 @@ function ns.PlayerStats(since)
             end
         end
     end
-    for _, p in ipairs(list) do p.seen = nil end
+    for _, p in ipairs(list) do
+        p.seen = nil
+        ns.FinishRollStats(p)
+    end
     return list
+end
+
+-- Roll stats of one player, from the saved rolls (older ones count too):
+-- average roll, items won on Need and on Greed, and the win rate = items won
+-- out of the rolls where they picked Need or Greed (passes do not count).
+-- Fields: rolls/rollSum (numbers rolled), rolled (Need or Greed picks),
+-- needWon, greedWon; finished: avg and rate (0 when there is nothing yet).
+function ns.NewRollStats(p)
+    p.rolls, p.rollSum, p.rolled, p.needWon, p.greedWon = 0, 0, 0, 0, 0
+    return p
+end
+
+function ns.AddRollStats(p, rec, e)
+    if type(e.r) == "number" then
+        p.rolls = p.rolls + 1
+        p.rollSum = p.rollSum + e.r
+    end
+    local need = e.s == S.NEED or e.s == S.OFF
+    local greed = e.s == S.GREED or e.s == S.XMOG
+    if not (need or greed) then return end
+    p.rolled = p.rolled + 1
+    if rec.win == e.n then
+        if need then p.needWon = p.needWon + 1 else p.greedWon = p.greedWon + 1 end
+    end
+end
+
+function ns.FinishRollStats(p)
+    p.avg = p.rolls > 0 and p.rollSum / p.rolls or 0
+    p.rate = p.rolled > 0 and (p.needWon + p.greedWon) / p.rolled or 0
+    return p
 end
 
 -- Head to head: only the runs where ALL the given players were in the group
@@ -1209,9 +1247,10 @@ function ns.CompareStats(names, since)
     for _, name in ipairs(names) do
         local info = DB.players[name]
         local p = { name = name, c = info and info.c, g = info and info.g, runs = runs,
-            items = 0, gold = 0, ah = 0, needs = 0, rolls = 0, rollSum = 0, best = 0,
+            items = 0, gold = 0, ah = 0, needs = 0, best = 0,
             won = {}, me = name == me or nil }
         byName[name] = p
+        ns.NewRollStats(p)
         players[#players + 1] = p
     end
     for _, rec in ipairs(DB.rolls) do
@@ -1228,11 +1267,8 @@ function ns.CompareStats(names, since)
                 if p then
                     if e.c and not p.c then p.c = e.c end
                     if e.s == S.NEED or e.s == S.OFF then p.needs = p.needs + 1 end
-                    if e.r then
-                        p.rolls = p.rolls + 1
-                        p.rollSum = p.rollSum + e.r
-                        if e.r > p.best then p.best = e.r end
-                    end
+                    ns.AddRollStats(p, rec, e)
+                    if type(e.r) == "number" and e.r > p.best then p.best = e.r end
                 end
             end
         end
@@ -1244,7 +1280,49 @@ function ns.CompareStats(names, since)
         if a.n ~= b.n then return a.n > b.n end
         return a.place < b.place
     end)
+    for _, p in ipairs(players) do ns.FinishRollStats(p) end
     return { runs = runs, places = places, players = players }
+end
+
+-- Deletes players from the whole history (Player stats, "Delete ticked"): their
+-- picks and rolls on every item, their place in the runs and their roster entry
+-- (class, guild). Items they won stay in your history; the winner then reads
+-- "deleted player" (rec.wdel). Not undoable. You cannot delete yourself. Rolling
+-- with them again later adds them back like anyone new.
+function ns.DeletePlayers(names)
+    local me = ns.MyName()
+    local gone, count = {}, 0
+    for _, name in ipairs(names) do
+        if name ~= me then gone[name] = true; count = count + 1 end
+    end
+    if count == 0 then return 0 end
+    for _, rec in ipairs(DB.rolls) do
+        local rolls = rec.rolls
+        if rolls then
+            for i = #rolls, 1, -1 do
+                if gone[rolls[i].n] then tremove(rolls, i) end
+            end
+        end
+        if rec.win and gone[rec.win] then
+            rec.win, rec.wc = nil, nil
+            rec.wdel = true
+        end
+    end
+    for _, v in ipairs(DB.visits) do
+        if v.m then
+            for name in pairs(gone) do v.m[name] = nil end
+        end
+    end
+    for name in pairs(gone) do DB.players[name] = nil end
+    ns.Notify()
+    return count
+end
+
+-- Who won an item, for display: the name, or "deleted player" after
+-- ns.DeletePlayers, else nil (nobody yet / everyone passed).
+function ns.WinnerName(rec)
+    if rec.win then return ns.ClassName(rec.win, rec.wc) end
+    if rec.wdel then return "|cff9a9a9a" .. L["deleted player"] .. "|r" end
 end
 
 -- Gold won per place, for chat and the stats page.

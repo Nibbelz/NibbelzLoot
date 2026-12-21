@@ -14,6 +14,23 @@ local SHOW_MAX = 4   -- versions shown at most (the newest first)
 
 -- Newest first. Keep each line short: what changed, and where / how to use it.
 local NOTES = {
+    { "1.6.14",
+        en = {
+            "Player stats: new columns Avg roll, Need wins, Greed wins and Win rate, from all your saved rolls. Click a column title to sort.",
+            "Roll History: \"Your roll\" no longer covers the pick icon after a pass.",
+            "Player stats: the Columns menu picks which columns are shown.",
+            "Player stats: tick players and click Delete ticked to remove them from the history.",
+            "\"Tooltip: compare\" works again: the hovered item is compared with what you wear.",
+            "Roll history and loot history of a player: Ctrl + right-click on an item shows it in the preview window.",
+        },
+        de = {
+            "Spielerstatistik: neue Spalten Ø Wurf, Bedarf-Siege, Gier-Siege und Gewinnquote, aus allen gespeicherten Würfen. Klick auf einen Spaltentitel sortiert.",
+            "Würfel-Verlauf: \"Dein Wurf\" liegt nach einem Passen nicht mehr über dem Symbol.",
+            "Spielerstatistik: im Menü Spalten wählst du, welche Spalten zu sehen sind.",
+            "Spielerstatistik: Spieler anhaken und \"Angehakte löschen\" entfernt sie aus dem Verlauf.",
+            "\"Tooltip: Vergleich\" geht wieder: das Item unter der Maus wird mit dem angelegten verglichen.",
+            "Würfel-Verlauf und Loot-Verlauf eines Spielers: Strg + Rechtsklick auf ein Item zeigt es in der Vorschau.",
+        } },
     { "1.6.13",
         en = {
             "Loot roll window: Ctrl + right-click on an item shows it in the preview window (dressing room).",

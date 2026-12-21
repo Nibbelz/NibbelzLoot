@@ -1450,6 +1450,8 @@ function St.Confirm(text, onYes)
         tinsert(UISpecialFrames, "NibbelzLootConfirm")
     end
     confirm.text:SetText(text)
+    -- Taller for longer texts (a list of names), never smaller than before.
+    confirm:SetHeight(max(130, (confirm.text:GetStringHeight() or 0) + 18 + 60))
     confirm.onYes = onYes
     confirm:Show()
     confirm:Raise()

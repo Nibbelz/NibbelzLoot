@@ -1,5 +1,14 @@
 # Nibbelz Loot
 
+## 1.6.14 (minor)
+
+- **Player stats: roll stats**: four new columns, sortable like the others: **Avg roll** (average of all numbers rolled), **Need wins** and **Greed wins** (items won with that pick) and **Win rate** (items won out of the rolls with Need or Greed; passes do not count). They are worked out from the saved rolls, so your existing history shows up right away. Grouped by guild, the guild line adds up its members; the Compare view counts only the shared runs. The window is wider for the new columns.
+- **Roll History**: the "Your roll" label no longer sits on top of the pick icon when you passed (no roll number).
+- **Player stats: choose the columns**: the new **Columns** menu (next to the filters) ticks which columns are shown; the player name always is. Hidden columns close up and the window fits the new width. Saved for all characters.
+- **Player stats: delete players**: tick one or more players (box on the left) and click **Delete ticked**. A confirmation asks whether you are sure and names them; only after Yes they are removed from the whole history: their picks and rolls, their runs and guild. Items they won stay in your history and read "won by a deleted player". You cannot delete yourself. Rolling with them again later adds them back like anyone new.
+- **Tooltip: compare fixed** (loot history of a player and the roll history): the item you hover is now compared with what you wear in that slot (both rings, trinkets or one-hand weapons). The game's own comparison hid itself again at once unless Shift was held; the addon now shows the worn items in its own tooltips.
+- **Preview in the loot histories**: Ctrl + right-click on an item in the roll history (list and the big icon on the right) or in a player's loot history shows it in the dressing room, like in the loot roll window.
+
 ## 1.6.13 (minor)
 
 - **Preview in the loot roll window**: Ctrl + right-click on an item card (or its icon) shows the item in the game's preview window (dressing room). Items without an appearance get a short note in the chat. The item tooltip names the shortcut.

@@ -215,8 +215,8 @@ local function FillCard(c, e)
     c.status:SetText(OwnLine(rec))
 
     local rolls = rec.rolls or {}
-    if rec.win then
-        c.right:SetText(ns.ClassName(rec.win, rec.wc) .. (rec.wr and ("  |cffffffff" .. rec.wr .. "|r") or ""))
+    if rec.win or rec.wdel then
+        c.right:SetText(ns.WinnerName(rec) .. (rec.wr and ("  |cffffffff" .. rec.wr .. "|r") or ""))
         St.SetStateIcon(c.rightIcon, rec.ws)
     elseif rec.ap then
         c.right:SetText("|cff9a9a9a" .. L["Pass"] .. "|r")

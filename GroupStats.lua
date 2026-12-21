@@ -6,17 +6,17 @@
 local _, ns = ...
 local St, L = ns.St, ns.L
 
-local format, lower, max, min = string.format, string.lower, math.max, math.min
+local format, lower, max, min, floor = string.format, string.lower, math.max, math.min, math.floor
 local sort = table.sort
 
 local GS = {}
 ns.GroupStats = GS
 
-local W, H = 760, 500
+local W, H = 960, 500
 local ROW_H = 22
 local DAY = 86400
 
-local frame, list, search, summary, headerButtons
+local frame, list, search, summary, headerButtons, colsChoice
 local scopeButtons, viewButtons = {}, {}
 local checks = {}
 local marked = {}   -- players ticked for the comparison
@@ -32,14 +32,38 @@ local state = {
 }
 
 local COLS = {
-    { key = "name",  label = L["Player"],       x = 30,  w = 140, justify = "LEFT",  text = true },
-    { key = "g",     label = L["Guild"],        x = 176, w = 160, justify = "LEFT",  text = true },
-    { key = "runs",  label = L["Runs"],         x = 340, w = 60,  justify = "RIGHT" },
-    { key = "items", label = L["Items"],        x = 404, w = 60,  justify = "RIGHT" },
-    { key = "gold",  label = L["Vendor value"], x = 468, w = 120, justify = "RIGHT" },
-    { key = "ah",    label = L["AH value"],     x = 592, w = 130, justify = "RIGHT" },
+    { key = "name",     label = L["Player"],       x = 30,  w = 140, justify = "LEFT",  text = true },
+    { key = "g",        label = L["Guild"],        x = 176, w = 120, justify = "LEFT",  text = true },
+    { key = "runs",     label = L["Runs"],         x = 300, w = 44,  justify = "RIGHT" },
+    { key = "items",    label = L["Items"],        x = 348, w = 44,  justify = "RIGHT" },
+    { key = "gold",     label = L["Vendor value"], x = 396, w = 112, justify = "RIGHT" },
+    { key = "ah",       label = L["AH value"],     x = 512, w = 118, justify = "RIGHT" },
+    -- Roll stats (ns.AddRollStats): also from rolls saved before they existed.
+    { key = "avg",      label = L["Avg roll"],     x = 634, w = 56,  justify = "RIGHT" },
+    { key = "needWon",  label = L["Need wins"],    x = 694, w = 72,  justify = "RIGHT" },
+    { key = "greedWon", label = L["Greed wins"],   x = 770, w = 68,  justify = "RIGHT" },
+    { key = "rate",     label = L["Win rate"],     x = 842, w = 70,  justify = "RIGHT" },
 }
 local IS_TEXT = { name = true, g = true }
+
+-- Which columns are shown (the "Columns" menu, opts.hideCols; the player name
+-- always is). Shown columns move together, so the window can be narrower.
+local function ColOn(col)
+    return col.key == "name" or not (ns.db.opts.hideCols and ns.db.opts.hideCols[col.key])
+end
+
+-- Sets x of each shown column and returns the window width the table needs.
+local MIN_W = 880   -- the toolbar (time range, views, delete, search) fits
+local function LayoutCols()
+    local x = 30
+    for _, col in ipairs(COLS) do
+        if ColOn(col) then
+            col.x = x
+            x = x + col.w + (col.key == "name" and 6 or 4)
+        end
+    end
+    return max(MIN_W, x + 44)
+end
 
 local function Since()
     if state.scope == "all" then return 0 end
@@ -97,6 +121,7 @@ local function Build()
             if not g then
                 g = { kind = "guild", name = key ~= "" and key or L["No guild"], g = p.g, noGuild = key == "",
                     runs = 0, items = 0, gold = 0, ah = 0, members = {} }
+                ns.NewRollStats(g)
                 groups[key] = g
                 order[#order + 1] = g
             end
@@ -105,7 +130,14 @@ local function Build()
             g.items = g.items + p.items
             g.gold = g.gold + p.gold
             g.ah = g.ah + p.ah
+            -- The guild's roll stats: all its members' rolls added up.
+            g.rolls = g.rolls + p.rolls
+            g.rollSum = g.rollSum + p.rollSum
+            g.rolled = g.rolled + p.rolled
+            g.needWon = g.needWon + p.needWon
+            g.greedWon = g.greedWon + p.greedWon
         end
+        for _, g in ipairs(order) do ns.FinishRollStats(g) end
         sort(order, function(a, b)
             if a.noGuild ~= b.noGuild then return b.noGuild end
             local k = state.sort
@@ -210,13 +242,29 @@ local function Make(l)
     return row
 end
 
+-- Columns 7-10: average roll, items won on Need / on Greed, win rate.
+-- "-" while there is nothing to count (no roll yet, never picked Need or Greed).
+local DASH = "|cff666666-|r"
+local function FillRollStats(c, item)
+    c[7]:SetText((item.rolls or 0) > 0 and format("%.1f", item.avg) or DASH)
+    c[8]:SetText((item.rolled or 0) > 0 and tostring(item.needWon) or DASH)
+    c[9]:SetText((item.rolled or 0) > 0 and tostring(item.greedWon) or DASH)
+    c[10]:SetText((item.rolled or 0) > 0 and format("%d%%", floor(item.rate * 100 + 0.5)) or DASH)
+end
+
 local function Fill(row, item)
     local c = row.cells
     row.empty:Hide()
     row.sep:Hide()
     row.box:Hide()
-    for _, fs in ipairs(c) do fs:Show(); fs:SetTextColor(1, 1, 1, 0.85) end
-    c[1]:SetPoint("LEFT", COLS[1].x, 0)
+    -- Players under a guild line are indented.
+    local indent = (item.kind == nil and state.byGuild and state.view == "all") and 12 or 0
+    for i, fs in ipairs(c) do
+        fs:ClearAllPoints()
+        fs:SetPoint("LEFT", COLS[i].x + (i == 1 and indent or 0), 0)
+        fs:SetShown(ColOn(COLS[i]))
+        fs:SetTextColor(1, 1, 1, 0.85)
+    end
     if item.kind == "empty" then
         for _, fs in ipairs(c) do fs:Hide() end
         row.empty:Show()
@@ -235,6 +283,7 @@ local function Fill(row, item)
         c[4]:SetText(item.items)
         c[5]:SetText(ns.Money(item.gold))
         c[6]:SetText(item.ah > 0 and ns.Money(item.ah) or "|cff666666-|r")
+        FillRollStats(c, item)
         row.sep:Show()
         row:PaintState(false)
         row.hl:SetColorTexture(r, g, b, 0.06)
@@ -244,8 +293,6 @@ local function Fill(row, item)
     local r, g, b = St.Accent()
     row.mark:SetColorTexture(r, g, b, 1)
     row.mark:SetShown(marked[item.name] == true)
-    local indent = (state.byGuild and state.view == "all") and 12 or 0
-    c[1]:SetPoint("LEFT", COLS[1].x + indent, 0)
     c[1]:SetText(ns.ClassName(item.name, item.c) .. (item.me and ("  |cff9a9a9a(" .. L["You"] .. ")|r") or ""))
     c[2]:SetText(item.g or "|cff666666-|r")
     c[2]:SetTextColor(0.6, 0.9, 0.6, item.g and 0.9 or 1)
@@ -253,6 +300,7 @@ local function Fill(row, item)
     c[4]:SetText(item.items)
     c[5]:SetText(item.gold > 0 and ns.Money(item.gold) or "|cff666666-|r")
     c[6]:SetText(item.ah > 0 and ns.Money(item.ah) or "|cff666666-|r")
+    FillRollStats(c, item)
     row:PaintState(false)
     if item.me then row.hl:SetColorTexture(1, 1, 1, 0.04) end
 end
@@ -281,13 +329,34 @@ function GS:Refresh(keepOffset)
     viewButtons.compare:SetActive(state.view == "compare")
     viewButtons.compare.text:SetText(format(L["Compare (%d)"], count))
     viewButtons.clear:SetShown(count > 0)
+    viewButtons.delete:SetShown(count > 0)
     local compare = state.view == "compare"
     checks.repeatOnly:SetShown(not compare)
     checks.byGuild:SetShown(not compare)
-    -- The comparison's summary (shared runs per dungeon) gets the whole line.
+    -- Columns: place the shown ones, the window at least as wide as they need.
+    local needW = LayoutCols()
+    for _, h in ipairs(headerButtons) do
+        h:ClearAllPoints()
+        h:SetPoint("LEFT", h.col.x - 2, 0)
+        h:SetShown(ColOn(h.col))
+    end
+    if frame.SetResizeBounds then frame:SetResizeBounds(needW, 360, 1600, 1000) end
+    if frame:GetWidth() < needW then frame:SetWidth(needW) end
+    -- Sorted by a column that is now hidden: back to the runs, else the names.
+    for _, col in ipairs(COLS) do
+        if col.key == state.sort and not ColOn(col) then
+            local runs = COLS[3]
+            state.sort = ColOn(runs) and "runs" or "name"
+            state.desc = state.sort == "runs"
+        end
+    end
+    -- The Columns menu sits after the filters; in the comparison (no filters) at
+    -- the left, and the summary (shared runs per dungeon) gets the rest of the line.
+    colsChoice:ClearAllPoints()
+    colsChoice:SetPoint("TOPLEFT", compare and 8 or 444, -64)
     summary:ClearAllPoints()
     summary:SetPoint("TOPRIGHT", -10, -69)
-    summary:SetPoint("LEFT", frame, "LEFT", compare and 12 or 450, 0)
+    summary:SetPoint("LEFT", frame, "LEFT", compare and 140 or 580, 0)
     summary:SetJustifyH(compare and "LEFT" or "RIGHT")
     PaintHeaders()
 
@@ -318,9 +387,10 @@ function GS:Refresh(keepOffset)
 end
 
 local function Init()
+    W = LayoutCols()
     frame = St.Window("NibbelzLootGroupStatsFrame", W, H, L["Player stats"], "groupstats")
     frame:Place({ "CENTER", UIParent, "CENTER", 40, 20 })
-    St.Resizable(frame, 700, 360, 1400, 1000, function() GS:Refresh(true) end)
+    St.Resizable(frame, W, 360, 1600, 1000, function() GS:Refresh(true) end)
     frame:SetScale(ns.db.opts.scale or 1)
     frame:SetFrameStrata("HIGH")
     frame:Hide()
@@ -370,6 +440,63 @@ local function Init()
     end)
     viewButtons.clear:SetPoint("LEFT", viewButtons.compare, "RIGHT", 2, 0)
 
+    -- Delete the ticked players from the whole history (ns.DeletePlayers), after
+    -- a confirmation that names them. You are never deleted.
+    viewButtons.delete = St.Button(frame, L["Delete ticked"], 110, 20, function()
+        local me, names = ns.MyName(), {}
+        for _, name in ipairs(MarkedNames()) do
+            if name ~= me then names[#names + 1] = name end
+        end
+        if #names == 0 then
+            ns.Print(L["You cannot delete yourself."])
+            return
+        end
+        local shown = {}
+        for i, name in ipairs(names) do
+            if i > 8 then
+                shown[#shown + 1] = format(L["... and %d more"], #names - 8)
+                break
+            end
+            shown[#shown + 1] = name
+        end
+        St.Confirm(format(L["Are you sure you want to delete these %d players from the history?"], #names) .. "\n\n" .. table.concat(shown, "\n")
+            .. "\n\n" .. L["Their picks and rolls are removed. Items they won stay, as won by a deleted player. This cannot be undone."], function()
+            local n = ns.DeletePlayers(names)
+            for _, name in ipairs(names) do marked[name] = nil end
+            ns.Print(format(L["%d players deleted from the history."], n))
+            GS:Refresh(true)
+        end)
+    end)
+    viewButtons.delete:SetPoint("LEFT", viewButtons.clear, "RIGHT", 2, 0)
+    viewButtons.delete:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine(L["Delete ticked"])
+        GameTooltip:AddLine(L["Removes the ticked players from the whole history: their picks and rolls, runs and guild. Items they won stay. When you roll with them again, they are added back like anyone new."], 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    viewButtons.delete:HookScript("OnLeave", function() GameTooltip:Hide() end)
+
+    -- Columns menu: tick which columns are shown. The menu reopens after each
+    -- click, so several can be switched in a row; the window fits the new width.
+    local CHECK = "|TInterface\\Buttons\\UI-CheckBox-Check:14:14|t "
+    local function ColItems()
+        local items = {}
+        for _, col in ipairs(COLS) do
+            if col.key ~= "name" then
+                local key, on = col.key, ColOn(col)
+                items[#items + 1] = { (on and CHECK or "|cff777777") .. col.label .. (on and "" or "|r"), function()
+                    ns.db.opts.hideCols = ns.db.opts.hideCols or {}
+                    ns.db.opts.hideCols[key] = on or nil
+                    frame:SetWidth(LayoutCols())
+                    GS:Refresh(true)
+                    St.ContextMenu(ColItems(), colsChoice)
+                end, nil, on }
+            end
+        end
+        return items
+    end
+    colsChoice = St.Dropdown(frame, 128, 20, function() return L["Columns"] end, ColItems)
+
     search = St.Search(frame, 170, 20, L["Search player or guild"], function(text)
         if text ~= state.search then
             state.search = text
@@ -415,6 +542,7 @@ local function Init()
         b:SetPoint("LEFT", col.x - 2, 0)
         b:SetSize(col.w + 4, 22)
         b.key = col.key
+        b.col = col
         b.text = St.Text(b, 10, col.justify)
         b.text:SetText(col.label)
         b.arrow = b:CreateTexture(nil, "OVERLAY")

@@ -70,10 +70,83 @@ local TIP_MODES = { "off", "hover", "compare" }
 local TIP_LABEL = { off = "Tooltip: off", hover = "Tooltip: hover", compare = "Tooltip: compare" }
 local function TipMode() return ns.db.opts.lootTip or "off" end
 
+-- "compare" mode: our own tooltips with the item(s) you wear in that slot. The
+-- game's GameTooltip_ShowCompareItem is not used: its comparison manager hides
+-- the comparison again on the next frame unless Shift is held.
+local SLOTS = {
+    INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 }, INVTYPE_BODY = { 4 },
+    INVTYPE_CHEST = { 5 }, INVTYPE_ROBE = { 5 }, INVTYPE_WAIST = { 6 }, INVTYPE_LEGS = { 7 },
+    INVTYPE_FEET = { 8 }, INVTYPE_WRIST = { 9 }, INVTYPE_HAND = { 10 }, INVTYPE_FINGER = { 11, 12 },
+    INVTYPE_TRINKET = { 13, 14 }, INVTYPE_CLOAK = { 15 }, INVTYPE_WEAPON = { 16, 17 },
+    INVTYPE_2HWEAPON = { 16 }, INVTYPE_WEAPONMAINHAND = { 16 }, INVTYPE_WEAPONOFFHAND = { 17 },
+    INVTYPE_SHIELD = { 17 }, INVTYPE_HOLDABLE = { 17 }, INVTYPE_RANGED = { 18, 16 },
+    INVTYPE_RANGEDRIGHT = { 18, 16 }, INVTYPE_THROWN = { 18, 16 }, INVTYPE_RELIC = { 18 },
+    INVTYPE_TABARD = { 19 },
+}
+
+local compareTips = {}
+local function CompareTip(i)
+    local t = compareTips[i]
+    if not t then
+        t = CreateFrame("GameTooltip", "NibbelzLootCompareTip" .. i, UIParent, "GameTooltipTemplate")
+        t:SetFrameStrata("TOOLTIP")
+        t.header = t:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        t.header:SetPoint("BOTTOMLEFT", t, "TOPLEFT", 4, 2)
+        t.header:SetText(CURRENTLY_EQUIPPED or L["Currently equipped"])
+        compareTips[i] = t
+    end
+    return t
+end
+
 local function HideCompare()
     for _, name in ipairs({ "ShoppingTooltip1", "ShoppingTooltip2" }) do
         local t = _G[name]
         if t and t:IsShown() then t:Hide() end
+    end
+    for _, t in ipairs(compareTips) do t:Hide() end
+end
+
+local function EquipLoc(link)
+    local info = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if not info then return end
+    local ok, _, _, _, loc = pcall(info, link)
+    if ok then return loc end
+end
+
+local function ShowCompare(link)
+    HideCompare()
+    local slots = SLOTS[EquipLoc(link) or ""]
+    if not slots then return end
+    -- Each worn item in those slots (two for rings, trinkets, one-hand weapons).
+    local worn, seen = {}, {}
+    for _, slot in ipairs(slots) do
+        local wl = GetInventoryItemLink("player", slot)
+        if wl and not seen[wl] then
+            seen[wl] = true
+            worn[#worn + 1] = slot
+            if #worn == 2 then break end
+        end
+    end
+    if #worn == 0 then return end
+    -- Beside the item tooltip: right if there is room, else left.
+    local right = (GameTooltip:GetRight() or 0) + 2 * 330 < (UIParent:GetRight() or 0)
+    local prev = GameTooltip
+    for i, slot in ipairs(worn) do
+        local t = CompareTip(i)
+        t:SetOwner(UIParent, "ANCHOR_NONE")
+        t:ClearAllPoints()
+        if right then
+            t:SetPoint("TOPLEFT", prev, "TOPRIGHT", 2, -14)
+        else
+            t:SetPoint("TOPRIGHT", prev, "TOPLEFT", -2, -14)
+        end
+        t:SetScale(GameTooltip:GetScale())
+        if pcall(t.SetInventoryItem, t, "player", slot) then
+            t:Show()
+            prev = t
+        else
+            t:Hide()
+        end
     end
 end
 
@@ -92,7 +165,7 @@ local function ItemTip(owner, rec)
     GameTooltip:AddLine(L["Shift-click to link it."], 0.6, 0.6, 0.6)
     GameTooltip:Show()
     if mode == "compare" then
-        if GameTooltip_ShowCompareItem then pcall(GameTooltip_ShowCompareItem, GameTooltip) end
+        ShowCompare(rec.link)
     else
         HideCompare()
     end
@@ -154,8 +227,14 @@ local function Make(l)
     row.empty:SetTextColor(1, 1, 1, 0.45)
     row.sep = St.Fill(row, { 1, 1, 1, 0.07 }, "BORDER")
     row.sep:SetPoint("BOTTOMLEFT", 6, 1); row.sep:SetPoint("BOTTOMRIGHT", -6, 1); row.sep:SetHeight(1)
-    row:SetScript("OnClick", function(self)
+    -- Shift + click links the item, Ctrl + right-click shows it in the dressing room.
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row:SetScript("OnClick", function(self, button)
         local item = self.item
+        if item and item.rec and button == "RightButton" then
+            if IsControlKeyDown() then ns.PreviewItem(item.rec.link) end
+            return
+        end
         if item and item.rec and IsModifiedClick("CHATLINK") then ns.LinkItem(item.rec.link) end
     end)
     row:SetScript("OnEnter", function(self)
@@ -201,8 +280,8 @@ local function Fill(row, item)
         line = "|cff9a9a9a-|r"
     end
     if not item.won then
-        if rec.win then
-            line = line .. "  |cff9a9a9a(" .. L["went to"] .. " " .. rec.win .. ")|r"
+        if rec.win or rec.wdel then
+            line = line .. "  |cff9a9a9a(" .. L["went to"] .. " " .. ns.WinnerName(rec) .. "|cff9a9a9a)|r"
         elseif rec.ap then
             line = line .. "  |cff9a9a9a(" .. L["Everyone passed"] .. ")|r"
         end
